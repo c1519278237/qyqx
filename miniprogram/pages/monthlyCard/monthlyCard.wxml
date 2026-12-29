@@ -1,0 +1,75 @@
+<!--pages/monthlyCard/monthlyCard.wxml-->
+<view class="container">
+  <!-- 顶部导航栏 -->
+  <view class="header">
+    <text class="title">月卡购买</text>
+  </view>
+
+  <!-- 月卡详情 -->
+  <view class="card-details">
+    <view class="card-info">
+      <text class="card-name">月卡</text>
+      <text class="card-price">¥299/月</text>
+    </view>
+    <view class="card-description">
+      <text>包含30天无限次停车服务</text>
+    </view>
+  </view>
+
+  <!-- 购买表单 -->
+  <form bindsubmit="formSubmit" class="purchase-form">
+    <!-- 车牌号 -->
+    <view class="form-section">
+      <text class="section-label">车牌号</text>
+      <input class="input" name="plateNumber" placeholder="请输入车牌号" value="{{form.plateNumber}}" bindinput="bindPlateNumberInput" />
+    </view>
+
+    <!-- 联系电话 -->
+    <view class="form-section">
+      <text class="section-label">联系电话</text>
+      <input class="input" name="phone" type="number" placeholder="请输入联系电话" value="{{form.phone}}" bindinput="bindPhoneInput" />
+    </view>
+
+    <!-- 开始日期 -->
+    <view class="form-section">
+      <text class="section-label">开始日期</text>
+      <picker mode="date" class="picker" value="{{form.startDate}}" bindchange="bindStartDateChange">
+        <view class="picker-view">{{form.startDate}}</view>
+      </picker>
+    </view>
+
+    <!-- 购买时长 -->
+    <view class="form-section">
+      <text class="section-label">购买时长（月）</text>
+      <picker class="picker" range="{{durationOptions}}" bindchange="bindDurationChange" value="{{selectedDurationIndex}}">
+        <view class="picker-view">{{durationOptions[selectedDurationIndex]}}个月</view>
+      </picker>
+    </view>
+
+    <!-- 总金额 -->
+    <view class="form-section">
+      <text class="section-label">总金额</text>
+      <view class="amount">¥{{totalAmount}}</view>
+    </view>
+
+    <!-- 提交按钮 -->
+    <button form-type="submit" class="submit-btn">提交购买</button>
+  </form>
+
+  <!-- 购买记录 -->
+  <view class="purchase-history">
+    <text class="history-title">购买记录</text>
+    <view class="history-list">
+      <block wx:for="{{purchaseHistory}}" wx:key="index">
+        <view class="history-item">
+          <view class="history-info">
+            <text class="history-plate">{{item.plateNumber}}</text>
+            <text class="history-date">{{item.startDate}} - {{item.endDate}}</text>
+            <text class="history-amount">¥{{item.totalAmount}}</text>
+          </view>
+          <text class="history-status">{{item.status}}</text>
+        </view>
+      </block>
+    </view>
+  </view>
+</view>

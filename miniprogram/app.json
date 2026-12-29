@@ -1,0 +1,64 @@
+{
+  "pages": [
+    "pages/parking/parking",
+    "pages/mycenter/mycenter",
+    "pages/parkingList/parkingList",
+    "pages/record/record",
+    "pages/parkingInfo/parkingInfo",
+    "pages/feedback/feedback",
+    "pages/location/location",
+    "pages/login/login",
+    "pages/vehicle/vehicle",
+    "pages/personalInfo/personalInfo",
+    "pages/announcementDetail/announcementDetail",
+    "pages/myCoupons/myCoupons",
+    "pages/reservation/reservation",
+    "pages/carLife/carLife",
+    "pages/annualReview/annualReview",
+    "pages/order/order",
+    "pages/vehicleAudit/vehicleAudit",
+    "pages/orders/orders",
+    "pages/register/register"
+  ],
+  "window": {
+    "navigationBarTitleText": "千预千寻",
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#fff",
+    "navigationBarTextStyle": "black",
+    "enablePullDownRefresh": false
+  },
+  "sitemapLocation": "sitemap.json",
+  "tabBar": {
+    "list": [
+      {
+        "pagePath": "pages/parking/parking",
+        "text": "停车服务"
+      },
+      {
+        "pagePath": "pages/location/location",
+        "text": "找车位"
+      },
+      {
+        "pagePath": "pages/mycenter/mycenter",
+        "text": "个人中心"
+      }
+    ]
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "你的位置信息将用于小程序位置接口的效果展示"
+    },
+    "scope.userFuzzyLocation": {
+      "desc": "你的位置信息将用于小程序位置接口的效果展示"
+    }
+  },
+  "requiredPrivateInfos": [
+    "chooseLocation",
+    "getFuzzyLocation"
+  ],
+  "lazyCodeLoading": "requiredComponents",
+  "usingComponents": {
+    "van-button": "@vant/weapp/button/index",
+    "van-icon": "@vant/weapp/icon/index"
+  }
+}

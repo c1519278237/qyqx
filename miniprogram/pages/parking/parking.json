@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "time-picker": "/pages/time/time"
+  }
+
+}

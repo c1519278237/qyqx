@@ -1,0 +1,123 @@
+<!-- pages/parkingList/parkingList.wxml -->
+<view class="container">
+  <view class="filter-section">
+    <radio-group class="radio-group" bindchange="radioChange">
+      <view class="radio-row">
+        <label
+          wx:for="{{items}}"
+          wx:key="index"
+          class="radio-item {{radio === item.name ? 'active' : ''}}"
+        >
+          <radio value="{{item.name}}" hidden />
+          {{item.value}}
+        </label>
+      </view>
+    </radio-group>
+  </view>
+
+  <view class="content">
+    <block wx:for="{{parkingList}}" wx:key="id">
+      <view class="card">
+        <view class="card-header">
+          <view class="title-wrap">
+            <text class="title">{{item.parkingLot.name}}</text>
+            <text class="price">{{item.parkingLot.price}}元/时</text>
+          </view>
+          <view class="distance-time">
+            <text class="distance">{{item.parkingLot.address}}</text>
+          </view>
+        </view>
+
+        <view class="info-grid">
+          <view class="info-item">
+            <text class="info-label">剩余车位</text>
+            <text class="info-value">{{item.parkingLot.leftNum}}/{{item.parkingLot.total}}</text>
+          </view>
+          <view class="info-item">
+            <text class="info-label">停车概率</text>
+            <text class="info-value highlight">{{item.probability}}</text>
+          </view>
+          <view class="info-item">
+            <text class="info-label">到达时间</text>
+            <text class="info-value highlight">{{item.formattedDs}}</text>
+          </view>
+          <view class="info-item">
+            <text class="info-label">评分</text>
+            <text class="info-value">{{item.parkingLot.rating || '4.8'}}</text>
+          </view>
+        </view>
+
+        <view class="footer">
+          <button class="detail-btn" bindtap="showDetailModal" data-item="{{item}}">
+            查看详情
+          </button>
+        </view>
+      </view>
+    </block>
+
+    <view class="loading" wx:if="{{isLoading}}">
+      <van-icon name="clock-o" size="22px" />
+      <text>加载中...</text>
+    </view>
+    <view class="no-more" wx:if="{{isNoMore && parkingList.length > 0}}">
+      <text>已经到底了~</text>
+    </view>
+    <view class="empty" wx:if="{{!isLoading && parkingList.length === 0}}">
+      <van-icon name="info-o" size="22px" />
+      <text>暂无停车场数据</text>
+    </view>
+
+    <!-- 详情弹窗 -->
+    <view class="modal-mask" wx:if="{{showDetail}}" catchtap="hideDetailModal">
+      <view class="detail-modal" catchtap="stopPropagation">
+        <view class="modal-header">
+          <text class="modal-title">{{selectedParking.parkingLot.name}}</text>
+          <text class="close-btn" bindtap="hideDetailModal">×</text>
+        </view>
+
+        <view class="modal-content">
+          <view class="info-card">
+            <view class="info-row">
+              <text class="label">📍 地址</text>
+              <text class="value">{{selectedParking.parkingLot.address}}</text>
+            </view>
+            <view class="divider"></view>
+
+            <view class="info-row">
+              <text class="label">🕒 营业时间</text>
+              <text class="value">{{selectedParking.parkingLot.openingTimes || '24小时开放'}}</text>
+            </view>
+            <view class="divider"></view>
+
+            <view class="info-row">
+              <text class="label">⏱ 到达时间</text>
+              <text class="value highlight">{{startTime}}</text>
+            </view>
+            <view class="divider"></view>
+
+            <view class="info-row">
+              <text class="label">💳 支付方式</text>
+              <text class="value">{{selectedParking.parkingLot.payment}}</text>
+            </view>
+            <view class="divider"></view>
+
+            <view class="info-row">
+              <text class="label">💰 价格说明</text>
+              <text class="value">{{selectedParking.parkingLot.priceDesc || '暂无说明'}}</text>
+            </view>
+            <view class="divider"></view>
+
+            <view class="info-row">
+              <text class="label">⭐ 评分</text>
+              <text class="value rating">{{selectedParking.parkingLot.rating || '4.8'}}</text>
+            </view>
+          </view>
+
+          <view class="action-btns">
+            <button class="nav-btn" bindtap="handleNavigation">导航前往</button>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,278 @@
+{
+  "cutoff": "2016-12-13 00:00:00",
+  "end_exclusive": "2016-12-20 00:00:00",
+  "skipped": [
+    {
+      "lot": "BHMBRTARC01",
+      "train": 0,
+      "test": 88
+    },
+    {
+      "lot": "NIA North",
+      "train": 147,
+      "test": 0
+    }
+  ],
+  "lots": 28,
+  "n": 3264,
+  "weekly_hits": 3111,
+  "mae": {
+    "prophet": 96.665,
+    "last": 236.697,
+    "weekly": 72.003
+  },
+  "per_lot": [
+    {
+      "lot": "BHMBCCMKT01",
+      "n": 124,
+      "mae": {
+        "prophet": 40.226,
+        "last": 101.202,
+        "weekly": 22.968
+      }
+    },
+    {
+      "lot": "BHMBCCPST01",
+      "n": 124,
+      "mae": {
+        "prophet": 36.097,
+        "last": 66.798,
+        "weekly": 36.484
+      }
+    },
+    {
+      "lot": "BHMBCCSNH01",
+      "n": 124,
+      "mae": {
+        "prophet": 68.365,
+        "last": 160.21,
+        "weekly": 44.548
+      }
+    },
+    {
+      "lot": "BHMBCCTHL01",
+      "n": 67,
+      "mae": {
+        "prophet": 22.804,
+        "last": 83.015,
+        "weekly": 16.104
+      }
+    },
+    {
+      "lot": "BHMBRCBRG01",
+      "n": 113,
+      "mae": {
+        "prophet": 79.649,
+        "last": 314.009,
+        "weekly": 83.575
+      }
+    },
+    {
+      "lot": "BHMBRCBRG02",
+      "n": 120,
+      "mae": {
+        "prophet": 89.522,
+        "last": 303.017,
+        "weekly": 69.058
+      }
+    },
+    {
+      "lot": "BHMBRCBRG03",
+      "n": 124,
+      "mae": {
+        "prophet": 49.142,
+        "last": 129.484,
+        "weekly": 35.968
+      }
+    },
+    {
+      "lot": "BHMEURBRD01",
+      "n": 124,
+      "mae": {
+        "prophet": 34.019,
+        "last": 105.395,
+        "weekly": 27.823
+      }
+    },
+    {
+      "lot": "BHMEURBRD02",
+      "n": 124,
+      "mae": {
+        "prophet": 14.914,
+        "last": 59.871,
+        "weekly": 15.742
+      }
+    },
+    {
+      "lot": "BHMMBMMBX01",
+      "n": 123,
+      "mae": {
+        "prophet": 68.79,
+        "last": 106.675,
+        "weekly": 54.691
+      }
+    },
+    {
+      "lot": "BHMNCPHST01",
+      "n": 124,
+      "mae": {
+        "prophet": 50.513,
+        "last": 192.565,
+        "weekly": 38.419
+      }
+    },
+    {
+      "lot": "BHMNCPLDH01",
+      "n": 122,
+      "mae": {
+        "prophet": 42.79,
+        "last": 120.156,
+        "weekly": 39.779
+      }
+    },
+    {
+      "lot": "BHMNCPNHS01",
+      "n": 120,
+      "mae": {
+        "prophet": 47.929,
+        "last": 105.983,
+        "weekly": 79.575
+      }
+    },
+    {
+      "lot": "BHMNCPNST01",
+      "n": 124,
+      "mae": {
+        "prophet": 60.873,
+        "last": 40.984,
+        "weekly": 29.484
+      }
+    },
+    {
+      "lot": "BHMNCPPLS01",
+      "n": 121,
+      "mae": {
+        "prophet": 29.391,
+        "last": 57.421,
+        "weekly": 23.174
+      }
+    },
+    {
+      "lot": "BHMNCPRAN01",
+      "n": 106,
+      "mae": {
+        "prophet": 44.85,
+        "last": 129.698,
+        "weekly": 40.292
+      }
+    },
+    {
+      "lot": "Broad Street",
+      "n": 124,
+      "mae": {
+        "prophet": 43.119,
+        "last": 157.411,
+        "weekly": 34.21
+      }
+    },
+    {
+      "lot": "Bull Ring",
+      "n": 124,
+      "mae": {
+        "prophet": 181.628,
+        "last": 740.968,
+        "weekly": 94.484
+      }
+    },
+    {
+      "lot": "NIA Car Parks",
+      "n": 70,
+      "mae": {
+        "prophet": 37.724,
+        "last": 64.243,
+        "weekly": 27.414
+      }
+    },
+    {
+      "lot": "NIA South",
+      "n": 70,
+      "mae": {
+        "prophet": 37.414,
+        "last": 61.457,
+        "weekly": 29.957
+      }
+    },
+    {
+      "lot": "Others-CCCPS105a",
+      "n": 124,
+      "mae": {
+        "prophet": 153.807,
+        "last": 243.645,
+        "weekly": 84.234
+      }
+    },
+    {
+      "lot": "Others-CCCPS119a",
+      "n": 124,
+      "mae": {
+        "prophet": 330.349,
+        "last": 375.54,
+        "weekly": 315.202
+      }
+    },
+    {
+      "lot": "Others-CCCPS133",
+      "n": 124,
+      "mae": {
+        "prophet": 280.74,
+        "last": 898.831,
+        "weekly": 154.121
+      }
+    },
+    {
+      "lot": "Others-CCCPS135a",
+      "n": 124,
+      "mae": {
+        "prophet": 150.071,
+        "last": 700.516,
+        "weekly": 96.306
+      }
+    },
+    {
+      "lot": "Others-CCCPS202",
+      "n": 124,
+      "mae": {
+        "prophet": 83.238,
+        "last": 224.798,
+        "weekly": 44.137
+      }
+    },
+    {
+      "lot": "Others-CCCPS8",
+      "n": 124,
+      "mae": {
+        "prophet": 123.615,
+        "last": 147.339,
+        "weekly": 46.976
+      }
+    },
+    {
+      "lot": "Others-CCCPS98",
+      "n": 124,
+      "mae": {
+        "prophet": 327.335,
+        "last": 391.944,
+        "weekly": 316.315
+      }
+    },
+    {
+      "lot": "Shopping",
+      "n": 124,
+      "mae": {
+        "prophet": 78.721,
+        "last": 304.274,
+        "weekly": 46.347
+      }
+    }
+  ]
+}

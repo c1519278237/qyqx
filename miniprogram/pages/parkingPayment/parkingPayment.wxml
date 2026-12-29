@@ -1,0 +1,78 @@
+<!--pages/parkingPayment/parkingPayment.wxml-->
+<view class="container">
+  <!-- 顶部导航栏 -->
+  <view class="header">
+    <text class="title">停车缴费</text>
+  </view>
+
+  <!-- 停车缴费表单 -->
+  <form bindsubmit="formSubmit" class="payment-form">
+    <!-- 车牌号 -->
+    <view class="form-section">
+      <text class="section-label">车牌号</text>
+      <input class="input" name="plateNumber" placeholder="请输入车牌号" value="{{form.plateNumber}}" bindinput="bindPlateNumberInput" />
+    </view>
+
+    <!-- 停车场选择 -->
+    <view class="form-section">
+      <text class="section-label">停车场</text>
+      <picker class="picker" range="{{parkingLots}}" bindchange="bindParkingLotChange" value="{{selectedParkingLotIndex}}">
+        <view class="picker-view">{{parkingLots[selectedParkingLotIndex]}}</view>
+      </picker>
+    </view>
+
+    <!-- 停车时长 -->
+    <view class="form-section">
+      <text class="section-label">停车时长（小时）</text>
+      <input class="input" name="duration" type="number" placeholder="请输入停车时长" value="{{form.duration}}" bindinput="bindDurationInput" />
+    </view>
+
+    <!-- 金额 -->
+    <view class="form-section">
+      <text class="section-label">金额（元）</text>
+      <input class="input" name="amount" type="number" placeholder="请输入金额" value="{{form.amount}}" bindinput="bindAmountInput" />
+    </view>
+
+    <!-- 优惠券选择 -->
+    <view class="form-section">
+      <text class="section-label">优惠券</text>
+      <picker class="picker" range="{{coupons}}" bindchange="bindCouponChange" value="{{selectedCouponIndex}}">
+        <view class="picker-view">{{coupons[selectedCouponIndex]}}</view>
+      </picker>
+    </view>
+
+    <!-- 支付方式 -->
+    <view class="form-section">
+      <text class="section-label">支付方式</text>
+      <view class="radio-group">
+        <label class="radio-item">
+          <radio value="wechat" checked="{{form.paymentMethod === 'wechat'}}" bindchange="bindPaymentMethodChange" /> 微信支付
+        </label>
+        <label class="radio-item">
+          <radio value="alipay" checked="{{form.paymentMethod === 'alipay'}}" bindchange="bindPaymentMethodChange" /> 支付宝支付
+        </label>
+      </view>
+    </view>
+
+    <!-- 提交按钮 -->
+    <button form-type="submit" class="submit-btn">确认支付</button>
+  </form>
+
+  <!-- 缴费记录 -->
+  <view class="payment-history">
+    <text class="history-title">缴费记录</text>
+    <view class="history-list">
+      <block wx:for="{{paymentHistory}}" wx:key="index">
+        <view class="history-item">
+          <view class="history-info">
+            <text class="history-plate">{{item.plateNumber}}</text>
+            <text class="history-parking">{{item.parkingLot}}</text>
+            <text class="history-time">{{item.time}}</text>
+            <text class="history-amount">金额：¥{{item.amount}}</text>
+          </view>
+          <text class="history-status">{{item.status}}</text>
+        </view>
+      </block>
+    </view>
+  </view>
+</view>

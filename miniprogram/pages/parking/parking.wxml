@@ -1,0 +1,91 @@
+<!-- pages/index/index.wxml -->
+<view class="container">
+  <!-- 查询表单区域 -->
+  <view class="formbg">
+    <form bindsubmit="formSubmit" action="">
+      <!-- 起始地 -->
+      <view class="station">
+        <view>
+          <text class="city-descript">出发城市</text>
+          <input name="startStation" value="{{ start }}" bindinput="bindStartInput" />
+        </view>
+        <view>
+          <van-icon name="exchange" size="36px" bindtap="changeStartAndEnd" />
+        </view>
+        <view>
+          <text class="city-descript">到达城市</text>
+          <input name="endStation" value="{{ end }}" bindinput="bindEndInput" />
+        </view>
+      </view>
+      <view class="hr"></view>
+      <!-- 日期时间 -->
+      <view class="date">
+        <time-picker value="{{timeValue}}" bind:change="handleChange">时间：{{timeValue}}</time-picker>
+      </view>
+      <view class="hr"></view>
+      <!-- 查询按钮 -->
+      <view class="button-container">
+        <van-button type="info" form-type="submit" custom-style="padding:5px;width:120px;height:30px;">查询</van-button>
+      </view>
+      <!-- 历史记录 -->
+      <view class="record">
+        <block wx:for="{{history}}" wx:key="index">
+          <text>{{item}}</text>
+        </block>
+        <text wx:if="{{history.length > 0}}" bindtap="clearHistory">清除历史</text>
+        <text wx:if="{{history.length === 0}}">暂无历史记录</text>
+      </view>
+    </form>
+  </view>
+
+  <!-- 功能图标网格 -->
+  <view class="feature-grid">
+    <view class="feature-row">
+      <block wx:for="{{featureIcons}}" wx:key="index" wx:if="{{index < 5}}">
+        <view class="feature-item" bindtap="navigateToFeature" data-id="{{item.id}}" data-name="{{item.name}}">
+          <image class="feature-icon" src="{{item.iconPath}}" mode="aspectFit"></image>
+          <text class="feature-text">{{item.name}}</text>
+        </view>
+      </block>
+      <block wx:if="{{featureIcons.length === 0}}">
+        <view class="feature-item placeholder">
+          <text class="feature-text">暂无功能数据</text>
+        </view>
+      </block>
+    </view>
+    <view class="feature-row">
+      <block wx:for="{{featureIcons}}" wx:key="index" wx:if="{{index >= 5}}">
+        <view class="feature-item" bindtap="navigateToFeature" data-id="{{item.id}}" data-name="{{item.name}}">
+          <image class="feature-icon" src="{{item.iconPath}}" mode="aspectFit"></image>
+          <text class="feature-text">{{item.name}}</text>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 服务公告区 -->
+  <view class="announcement">
+    <view class="announcement-header">
+      <text class="announcement-title">服务公告</text>
+      <view class="announcement-contact">
+        <text class="contact-text">客服电话: 未配置</text>
+      </view>
+      <view class="more-icon">›</view>
+    </view>
+
+    <view class="announcement-list">
+      <block wx:for="{{announcements}}" wx:key="id">
+        <view class="announcement-item" bindtap="navigateToAnnouncementDetail" data-id="{{item.id}}">
+          <image class="announcement-image" src="{{item.image}}" mode="aspectFit"></image>
+          <view class="announcement-content">
+            <text class="announcement-text">{{item.title}}</text>
+            <text class="announcement-time">{{item.date}}</text>
+          </view>
+        </view>
+      </block>
+      <view wx:if="{{announcements.length === 0}}" class="announcement-placeholder">
+        <text class="announcement-text">暂无公告信息</text>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,18 @@
+{
+  "projectname": "qyqx-miniprogram",
+  "compileType": "miniprogram",
+  "appid": "",
+  "setting": {
+    "es6": true,
+    "postcss": true,
+    "minified": true
+  },
+  "packOptions": {
+    "ignore": [
+      {
+        "type": "file",
+        "value": "README.md"
+      }
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+<!--pages/customerService/customerService.wxml-->
+<view class="container">
+  <!-- 顶部导航栏 -->
+  <view class="header">
+    <text class="title">客户服务</text>
+  </view>
+
+  <!-- AI智能问答 -->
+  <view class="ai-qa-section">
+    <text class="section-title">AI智能问答</text>
+    <view class="chat-container">
+      <view class="chat-history" scroll-y="{{true}}" scroll-into-view="lastMsg">
+        <block wx:for="{{chatHistory}}" wx:key="index">
+          <view class="message {{item.type}}" id="{{'msg' + index}}">
+            <view class="message-content wx:html">{{item.content}}</view>
+          </view>
+        </block>
+        <view id="lastMsg"></view>
+      </view>
+      <view class="input-container">
+        <input
+          class="input"
+          placeholder="请输入问题"
+          value="{{question}}"
+          bindinput="bindQuestionInput"
+          bindconfirm="sendQuestion"
+        />
+        <button class="send-btn" bindtap="sendQuestion" disabled="{{isSending}}">发送</button>
+        <view class="loading-container" hidden="{{!isLoading}}">
+          <loading type="旋风" color="#000000">正在回答</loading>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 常见问题 -->
+  <view class="faq-section">
+    <text class="section-title">常见问题</text>
+    <view class="faq-list">
+      <block wx:for="{{faqs}}" wx:key="index">
+        <view class="faq-item" bindtap="navigateToFAQDetail" data-index="{{index}}">
+          <text class="faq-question">{{item.question}}</text>
+          <text class="faq-answer">{{item.answer}}</text>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 联系客服 -->
+  <view class="contact-section">
+    <text class="section-title">联系客服</text>
+    <view class="contact-info">
+      <text>客服电话：未配置</text>
+      <text>服务时间：9:00-18:00</text>
+      <text>邮箱：未配置</text>
+    </view>
+  </view>
+</view>

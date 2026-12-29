@@ -1,0 +1,68 @@
+/* pages/carLife/carLife.wxss */
+.container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #f7f7f7;
+  padding: 0 20px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 50px;
+  margin-bottom: 20px;
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+}
+
+.back-text {
+  color: #1890ff;
+  font-size: 16px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: bold;
+  color: #333;
+}
+
+.articles-list {
+  background-color: #fff;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.article-item {
+  padding: 20px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.article-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.article-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: #333;
+}
+
+.article-date {
+  font-size: 12px;
+  color: #999;
+}
+
+.article-content {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.6;
+}

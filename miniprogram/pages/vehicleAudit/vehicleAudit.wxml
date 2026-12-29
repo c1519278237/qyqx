@@ -1,0 +1,66 @@
+<view class="container">
+  <!-- 标题 -->
+  <view class="header">
+    <text>审核</text>
+  </view>
+
+  <!-- 表单区域 -->
+  <view class="form-container">
+    <!-- 车牌号输入 -->
+    <view class="form-item">
+      <text class="label">车牌：</text>
+      <input
+        class="input"
+        placeholder="请输入车牌号"
+        value="{{licensePlate}}"
+        bindinput="onLicenseInput"
+      />
+    </view>
+
+    <!-- 行驶证上传 -->
+    <view class="form-item">
+      <text class="label">行驶证照片：</text>
+      <view class="upload-box">
+        <block wx:for="{{licenseImages}}" wx:key="index">
+          <view class="preview-item">
+            <image src="{{item}}" class="preview-image" />
+            <text class="delete-btn" bindtap="deleteImage" data-index="{{index}}">×</text>
+          </view>
+        </block>
+        <view class="upload-btn" bindtap="chooseImage">
+          <text>上传照片</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 车牌颜色单选 -->
+    <view class="form-item">
+      <text class="label">车牌颜色：</text>
+      <radio-group class="radio-group" bindchange="onColorChange">
+        <label wx:for="{{plateColors}}" wx:key="value">
+          <radio value="{{item.value}}" checked="{{item.checked}}" color="#007AFF" />
+          <text class="radio-label">{{item.name}}</text>
+        </label>
+      </radio-group>
+    </view>
+
+    <!-- 车辆类型单选 -->
+    <view class="form-item">
+      <text class="label">车辆类型：</text>
+      <radio-group class="radio-group" bindchange="onTypeChange">
+        <label wx:for="{{vehicleTypes}}" wx:key="value">
+          <radio value="{{item.value}}" checked="{{item.checked}}" color="#007AFF" />
+          <text class="radio-label">{{item.name}}</text>
+        </label>
+      </radio-group>
+    </view>
+
+    <!-- 提交按钮 -->
+    <button class="submit-btn" bindtap="handleSubmit">提交</button>
+
+    <!-- 备注信息 -->
+    <view class="remark">
+      <text>备注：您已有车牌绑定历史，请提交行驶证照片审核，审核结果将在24小时内以短信方式通知，请注意查收！</text>
+    </view>
+  </view>
+</view>

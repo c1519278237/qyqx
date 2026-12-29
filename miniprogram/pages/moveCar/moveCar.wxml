@@ -1,0 +1,38 @@
+<!--pages/moveCar/moveCar.wxml-->
+<view class="container">
+  <!-- 顶部导航栏 -->
+  <view class="header">
+    <text class="title">挪车</text>
+  </view>
+
+  <!-- 车牌号输入 -->
+  <view class="form-section">
+    <text class="section-label">车牌号</text>
+    <view class="input-group">
+      <picker class="province-picker" range="{{provinces}}" bindchange="bindProvinceChange">
+        <view class="province">{{selectedProvince}}</view>
+      </picker>
+      <input class="car-number" placeholder="请输入车牌号" bindinput="bindCarNumberInput" value="{{carNumber}}" />
+    </view>
+  </view>
+
+  <!-- 通知方式 -->
+  <view class="form-section">
+    <button class="notification-btn" bindtap="makePhoneCall">
+      电话通知车主挪车
+    </button>
+    <button class="notification-btn" bindtap="sendWechatMessage">
+      微信通知车主挪车
+    </button>
+    <button class="notification-btn" bindtap="sendSms">
+      短信通知车主挪车
+    </button>
+  </view>
+
+  <!-- 底部行动按钮 -->
+  <view class="action-buttons">
+    <button class="free-btn" bindtap="getFreeMoveCode">
+      免费领取挪车码
+    </button>
+  </view>
+</view>

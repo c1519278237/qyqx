@@ -1,0 +1,42 @@
+<!--pages/myCoupons/myCoupons.wxml-->
+<view class="container">
+  <!-- 顶部导航栏 -->
+  <view class="header">
+    <text class="title">我的卡券</text>
+  </view>
+
+  <!-- 卡券分类 -->
+  <view class="coupon-tabs">
+    <view class="tab" bindtap="switchTab" data-status="unused">
+      <text class="tab-text {{activeTab === 'unused' ? 'active' : ''}}">未使用</text>
+    </view>
+    <view class="tab" bindtap="switchTab" data-status="used">
+      <text class="tab-text {{activeTab === 'used' ? 'active' : ''}}">已使用</text>
+    </view>
+    <view class="tab" bindtap="switchTab" data-status="expired">
+      <text class="tab-text {{activeTab === 'expired' ? 'active' : ''}}">已过期</text>
+    </view>
+  </view>
+
+  <!-- 卡券列表 -->
+  <view class="coupon-list">
+    <block wx:for="{{coupons}}" wx:key="index">
+      <view class="coupon-item" wx:if="{{item.status === activeTab}}" bindtap="navigateToCouponDetail" data-index="{{index}}">
+        <view class="coupon-left">
+          <text class="coupon-type">{{item.type}}</text>
+        </view>
+        <view class="coupon-center">
+          <view class="coupon-title">{{item.title}}</view>
+          <view class="coupon-desc">{{item.desc}}</view>
+          <view class="coupon-date">有效期至: {{item.expiryDate}}</view>
+        </view>
+        <view class="coupon-right">
+          <text class="coupon-status">{{item.status === 'unused' ? '未使用' : item.status === 'used' ? '已使用' : '已过期'}}</text>
+        </view>
+      </view>
+    </block>
+    <view class="no-coupons" wx:if="{{coupons.length === 0}}">
+      <text>暂无卡券</text>
+    </view>
+  </view>
+</view>

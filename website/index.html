@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>千“预”千寻 - 基于 fbprophet 的出行停车辅助系统</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            color: #333;
+            background-color: #f8f9fa;
+        }
+        .navbar {
+            background-color: #007bff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .navbar-brand, .nav-link {
+            color: white !important;
+        }
+        .section {
+            padding: 80px 0;
+        }
+        .section-title {
+            margin-bottom: 40px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .feature-box {
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 30px;
+            transition: transform 0.3s ease;
+        }
+        .feature-box:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        footer {
+            background-color: #343a40;
+            color: white;
+            padding: 40px 0;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+        .btn-primary:hover {
+            background-color: #0069d9;
+            border-color: #0062cc;
+        }
+        .video-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .video-container video {
+            max-width: 800px;
+            width: 100%;
+        }
+        .navbar-brand img {
+            max-height: 40px; /* 调整导航栏图片大小 */
+        }
+
+        * {box-sizing:border-box}
+        body {margin:0;line-height:1.65;font-family:Arial,"Microsoft YaHei",sans-serif}
+        html {scroll-padding-top:64px}
+        a {text-decoration:none}
+        .container {width:min(1140px,92%);margin:auto}
+        .navbar {position:sticky;top:0;z-index:2}
+        .navbar .container,.navbar-nav,.navbar-brand {display:flex;align-items:center}
+        .navbar .container {justify-content:space-between;min-height:64px}
+        .navbar-brand {font-size:20px;font-weight:bold;gap:10px}
+        .navbar-nav {list-style:none;margin:0;padding:0;gap:28px}
+        .nav-link:hover,footer a:hover {text-decoration:underline}
+        h1,h2,h3,p {margin:0 0 14px}
+        h1 {font-size:clamp(38px,5vw,60px);line-height:1.2}
+        h2 {font-size:clamp(26px,3vw,32px)}
+        h3 {font-size:22px}
+        p:last-child {margin-bottom:0}
+        header p:not(.lead) {max-width:32em}
+        .btn-primary {display:inline-block;padding:10px 22px;color:white;border-radius:6px;margin-top:10px;font-size:18px}
+        .text-center {text-align:center}
+        #features {background:#fff}
+        #features .row {display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+        #features .mt-5 {margin-top:28px;grid-template-columns:repeat(2,1fr)}
+        .feature-box {height:100%;padding:26px}
+        .feature-box svg {display:block;width:58px;height:58px;margin-bottom:20px;stroke:#007bff;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;fill:none}
+        .feature-box p {color:#465260}
+        video {aspect-ratio:16/9;background:#101924}
+        footer a {color:#fff}
+        @media(max-width:960px) {#features .row {grid-template-columns:repeat(2,1fr)}.section{padding:54px 0}}
+        @media(max-width:620px) {
+            .container {width:90%}
+            .navbar-brand {font-size:16px;gap:4px}
+            .navbar-brand img {height:30px}
+            .navbar-nav {gap:14px;font-size:14px}
+            .navbar-nav li:first-child {display:none}
+            .section {padding:44px 0}
+            #features .row {grid-template-columns:1fr;gap:16px}
+            #features .mt-5 {margin-top:16px}
+            .feature-box {padding:22px}
+            .feature-box svg {width:44px;height:44px}
+            .section-title {margin-bottom:24px}
+        }
+        @media(max-width:380px){.navbar-brand img{display:none}.navbar-nav{gap:9px;font-size:13px}}
+        @media(prefers-reduced-motion:reduce){.feature-box:hover {transform:none}.feature-box{transition:none}}
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#home">
+                <img src="logo.png" alt="">千预千寻
+            </a>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#home">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#features">项目简介</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#demo">演示视频</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="https://github.com/c1519278237/qyqx">GitHub</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 首页横幅 -->
+    <header class="section" id="home">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h1 class="display-4 fw-bold">千“预”千寻</h1>
+                    <p class="lead" style="font-size: 1.2rem; font-weight: bold;">基于 fbprophet 的出行停车辅助系统</p>
+                    <p>选择目的地和预计到达时间，比较附近停车场的距离与停车概率。</p>
+                    <a href="#features" class="btn btn-primary btn-lg">了解更多</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 项目简介 -->
+    <section class="section bg-light" id="features">
+        <div class="container">
+            <h2 class="section-title text-center">项目简介</h2>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="feature-box">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>
+                        <h3>车位预测</h3>
+                        <p>用 fbprophet 分析历史停车记录随时间的变化，估计指定时段的车位情况。</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="feature-box">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13M7 21V11h10v10M7 15h10M7 18h10"/></svg>
+                        <h3>停车场管理</h3>
+                        <p>管理端提供车库详情、车辆列表和用户反馈页面，方便管理人员查看停车信息。</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="feature-box">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20H6ZM11 18h2M10 5h4"/></svg>
+                        <h3>微信小程序</h3>
+                        <p>填写目的地和到达时间，提交查询后打开停车场列表，查看各个候选地点。</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="feature-box">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg>
+                        <h3>附近停车场</h3>
+                        <p>授权定位或在地图上选点后，可按位置获取附近停车场，查看距离和收费信息。</p>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-5">
+                <div class="col-md-6">
+                    <div class="feature-box">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M8 17v-4M13 17V8M18 17V4"/></svg>
+                        <h3>结果展示</h3>
+                        <p>列表会把预测概率换算成百分比，显示预测时刻和停车场距离。选定停车场后，可以在微信中打开对应位置。</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="feature-box">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h13M2 11h10M2 17h7M18 5v15M14 16l4 4 4-4"/></svg>
+                        <h3>推荐排序</h3>
+                        <p>默认采用快捷停车排序。切换到时间、距离或概率优先后，小程序会重新请求排序结果，从第一页开始展示。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 项目介绍视频 -->
+<section class="section" id="demo">
+    <div class="container">
+        <h2 class="section-title text-center">项目介绍视频</h2>
+        <p class="text-center">原项目演示片段 · 7 秒 · 无声</p>
+        <div class="video-container">
+            <video controls muted playsinline preload="auto" aria-label="停车查询与结果列表演示">
+                <source src="video.mp4" type="video/mp4">
+                您的浏览器不支持视频标签。
+            </video>
+        </div>
+    </div>
+</section>
+<footer class="text-center"><div class="container"><a href="https://github.com/c1519278237/qyqx">c1519278237 / qyqx · 查看项目源码</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,43 @@
+server:
+  address: 127.0.0.1
+  port: ${PARKING_PORT:8080}
+spring:
+  devtools:
+    restart:
+      enabled: false
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: "${PARKING_DB_URL:jdbc:mysql://127.0.0.1:3306/parking}"
+    username: "${PARKING_DB_USER}"
+    password: "${PARKING_DB_PASSWORD}"
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+api:
+  url: "${PARKING_FORECAST_URL:http://127.0.0.1:5000/forecast}"
+aliyun:
+  oss:
+    endpoint: "${PARKING_OSS_ENDPOINT:127.0.0.1}"
+    access-key-id: "${PARKING_OSS_ACCESS_KEY_ID:}"
+    access-key-secret: "${PARKING_OSS_ACCESS_KEY_SECRET:}"
+    bucket-name: "${PARKING_OSS_BUCKET:}"
+example:
+  jwt:
+    user-secret-key: "${PARKING_USER_JWT_SECRET}"
+    user-ttl: 7200000
+    user-token-name: "${PARKING_USER_TOKEN_HEADER:token}"
+    admin-secret-key: "${PARKING_ADMIN_JWT_SECRET}"
+    admin-ttl: 7200000
+    admin-token-name: "${PARKING_ADMIN_TOKEN_HEADER:token}"
+knife4j:
+  enable: false
+  basic:
+    enable: false
+glm4:
+  api-key: "${PARKING_GLM_AUTHORIZATION:}"
+  endpoint: "${PARKING_GLM_ENDPOINT:http://127.0.0.1:5001/chat/completions}"

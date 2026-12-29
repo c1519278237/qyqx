@@ -1,0 +1,47 @@
+<!--pages/location.wxml-->
+<!-- 地图测试 -->
+<view class="map_container">
+  <!-- 搜索框 -->
+  <view class="search-container">
+    <input class="search-input" placeholder="请输入目的地" bindtap="searchPlace"></input>
+    <van-icon class="search-icon" name="search"></van-icon>
+  </view>
+  <!-- 地图 -->
+  <map class="map" id="map" longitude="{{longitude}}" latitude="{{latitude}}" scale="14" show-location="true" markers="{{markers}}" bindmarkertap="makertap">
+  </map>
+</view>
+
+<!-- 地图下展示车库信息 -->
+<view class="container">
+  <block wx:for="{{parkingLots}}" wx:key="index">
+    <view class="info-box">
+      <view style="font-size: 16px;">
+        {{item.name}}
+      </view>
+      <view style="font-size: 10px;color: #666;">
+        {{item.provinceName}} {{item.cityName}} {{item.areaName}} {{item.address}}
+      </view>
+      <view style="font-size: 12px;">
+        距我<text style="color: rgb(74, 118, 212);">{{item.distance}}</text>
+      </view>
+
+      <view style="font-size: 12px;">总车位数：<text style="color: rgb(74, 118, 212);">{{item.total}}</text> 个</view>
+      <view style="font-size: 12px;">价格：<text style="color: rgb(74, 118, 212);">{{item.price}} {{item.priceUnit}}</text></view>
+
+      <van-button
+        type="{{reservedIndex === index ? 'default' : 'info'}}"
+        data-index="{{index}}"
+        bindtap="{{reservedIndex !== index ? 'reserveParking' : ''}}"
+        custom-style="width:100%;height:35px;"
+        disabled="{{reservedIndex !== index}}"
+      >
+        {{reservedIndex === index ? '已预约' : '立即预约'}}
+      </van-button>
+    </view>
+  </block>
+
+  <!-- 加载更多提示 -->
+  <view class="loading-more" hidden="{{!isLoadingMore}}">
+    <text>加载中...</text>
+  </view>
+</view>

@@ -1,0 +1,21 @@
+<view class="container">
+  <!-- 标题 -->
+  <view class="header">
+    <van-button type="info" custom-style="width:100px;height:40px;"  bindtap="navigateToVehicleAudit">添加</van-button>
+  </view>
+
+  <!-- 设备信息卡片 -->
+  <view class="card">
+    <view class="device-info">
+      <view class="device-meta">
+        <text class="device-name">演示车辆 01</text>
+        <text class="device-status">未认证</text>
+      </view>
+
+      <view class="action-group">
+        <text class="detail-btn" bindtap="navigateToDetail">详情>></text>
+        <text class="unbind-btn" bindtap="handleUnbind">解除绑定</text>
+      </view>
+    </view>
+  </view>
+</view>

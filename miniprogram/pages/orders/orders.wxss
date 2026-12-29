@@ -1,0 +1,157 @@
+/* 容器 */
+.container {
+  background: #f7f7f7;
+  min-height: 100vh;
+}
+
+/* 导航栏 */
+.nav-bar {
+  white-space: nowrap;
+  height: 96rpx;
+  background: #fff;
+  border-bottom: 2rpx solid #eee;
+  padding: 0 2px;
+}
+
+.nav-item {
+  display: inline-block;
+  height: 96rpx;
+  line-height: 96rpx;
+  padding: 0 32rpx;
+  font-size: 32rpx;
+  color: #666;
+  position: relative;
+}
+
+.nav-item.active {
+  color: #007AFF;
+  font-weight: 500;
+}
+
+.nav-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 64rpx;
+  height: 4rpx;
+  background: #007AFF;
+  transform: translateX(-50%);
+}
+
+.filter-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 32rpx;
+  height: 96rpx;
+}
+
+.filter-icon {
+  width: 36rpx;
+  height: 36rpx;
+  margin-left: 8rpx;
+}
+
+/* 订单列表 */
+.order-list {
+  padding: 32rpx;
+}
+
+.order-item {
+  background: #fff;
+  border-radius: 16rpx;
+  margin-bottom: 32rpx;
+  padding: 32rpx;
+}
+
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 32rpx;
+  font-size: 28rpx;
+  color: #999;
+}
+
+.status {
+  color: #FF5F15;
+}
+
+.goods-info {
+  display: flex;
+  margin-bottom: 32rpx;
+}
+
+.goods-img {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 8rpx;
+  margin-right: 24rpx;
+}
+
+.goods-detail {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.title {
+  font-size: 32rpx;
+  color: #333;
+  line-height: 1.4;
+}
+
+.spec {
+  color: #999;
+  font-size: 28rpx;
+}
+
+.order-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.amount {
+  font-size: 36rpx;
+  color: #FF5F15;
+  font-weight: 500;
+}
+
+.actions .btn {
+  height: 64rpx;
+  line-height: 64rpx;
+  padding: 0 32rpx;
+  margin-left: 16rpx;
+  font-size: 28rpx;
+  border-radius: 48rpx;
+}
+
+.btn.primary {
+  background: #007AFF;
+  color: #fff;
+}
+
+.btn.secondary {
+  background: #fff;
+  color: #666;
+  border: 2rpx solid #eee;
+}
+
+/* 空状态 */
+.empty {
+  text-align: center;
+  padding-top: 200rpx;
+}
+
+.empty-img {
+  width: 280rpx;
+  height: 280rpx;
+  margin-bottom: 32rpx;
+}
+
+.empty-text {
+  display: block;
+  color: #999;
+  font-size: 32rpx;
+}

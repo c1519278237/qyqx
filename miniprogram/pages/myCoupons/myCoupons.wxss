@@ -1,0 +1,145 @@
+/* pages/myCoupons/myCoupons.wxss */
+/* 基础样式 */
+.container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #f7f7f7;
+  padding: 0 20px;
+}
+
+/* 顶部导航栏 */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 50px;
+  margin-bottom: 20px;
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+}
+
+.back-text {
+  color: #1890ff;
+  font-size: 16px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: bold;
+  color: #333;
+}
+
+/* 卡券分类 */
+.coupon-tabs {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 10px;
+}
+
+.tab {
+  padding: 5px 0;
+}
+
+.tab-text {
+  font-size: 16px;
+  color: #666;
+}
+
+.tab-text.active {
+  color: #1890ff;
+  font-weight: bold;
+}
+
+/* 卡券列表 */
+.coupon-list {
+  margin-top: 20px;
+}
+
+.coupon-item {
+  display: flex;
+  background-color: #fff;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  padding: 15px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.coupon-left {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f5f5f5;
+  border-radius: 5px;
+  padding: 10px;
+}
+
+.coupon-type {
+  font-size: 14px;
+  color: #fff;
+  padding: 3px 8px;
+  border-radius: 3px;
+}
+
+.coupon-center {
+  flex: 3;
+  padding: 0 15px;
+}
+
+.coupon-title {
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.coupon-desc {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 5px;
+}
+
+.coupon-date {
+  font-size: 12px;
+  color: #999;
+}
+
+.coupon-right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.coupon-status {
+  font-size: 14px;
+  padding: 5px 10px;
+  border-radius: 3px;
+}
+
+.coupon-status[status="未使用"] {
+  background-color: #e6f7ff;
+  color: #1890ff;
+}
+
+.coupon-status[status="已使用"] {
+  background-color: #f0f9eb;
+  color: #67c23a;
+}
+
+.coupon-status[status="已过期"] {
+  background-color: #fef0f0;
+  color: #f56c6c;
+}
+
+.no-coupons {
+  text-align: center;
+  padding: 20px;
+  color: #999;
+  font-size: 14px;
+}

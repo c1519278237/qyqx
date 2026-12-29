@@ -1,0 +1,117 @@
+<view class="container">
+  <view wx:if="{{isLogin}}" class="page-top">
+    <!-- 用户头像 -->
+    <van-icon name="user-circle-o" size="36px" />
+    <!-- 用户信息和账号设置 -->
+    <view class="user-info-and-settings">
+      <view class="user-info">
+        <text>{{username}}</text>
+        <text>{{phone}}</text>
+      </view>
+      <view class="account-settings">
+        <text class="settings-label" bindtap="toPersonalInfo">个人信息 ></text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:else class="page-top">
+    <!-- 用户头像 -->
+    <van-icon name="user-circle-o" size="36px" />
+    <!-- 用户信息和账号设置 -->
+    <view class="user-info-and-settings">
+      <view class="user-info">
+        <text bindtap="toLogin">点击登录</text>
+      </view>
+    </view>
+  </view>
+
+
+  <!-- 会员升级 -->
+  <view class="vip-card">
+    <view class="vip-info">
+      <text class="title">银卡会员</text>
+      <text class="subtitle">升级会员领100积分</text>
+    </view>
+    <button class="upgrade-btn">立即升级</button>
+  </view>
+
+  <!-- 订单状态 -->
+  <view class="order-section">
+    <view class="section-header">
+      <text>我的订单</text>
+      <text class="more" bind:tap="navigateToOrders">查看全部 ></text>
+    </view>
+    <view class="order-status">
+      <view class="status-item">待付款</view>
+      <view class="status-item">待收货</view>
+      <view class="status-item">待使用</view>
+      <view class="status-item">退款/售后</view>
+    </view>
+  </view>
+
+  <view class="other-server">
+    <view class="personnel-item" bindtap="navigateToMyCar">
+      <van-icon name="orders-o" size="22px" />
+      <view class="personnel-descript" style="border:none;">
+        <text>我的车辆</text>
+        <text class="action">></text>
+      </view>
+    </view>
+    <view class="hr"></view>
+    <view class="personnel-item">
+      <van-icon name="balance-o" size="22px" />
+      <view class="personnel-descript" style="border:none;">
+        <text>我的财富</text>
+        <text class="action">领取加速包</text>
+      </view>
+    </view>
+    <view class="hr"></view>
+    <view class="personnel-item">
+      <van-icon name="logistics" size="22px" />
+      <view class="personnel-descript">
+        <text>出行服务</text>
+        <text class="action">正晚点/时刻表</text>
+      </view>
+    </view>
+    <view class="hr"></view>
+    <view class="personnel-item">
+      <van-icon name="share-o" size="22px" />
+      <view class="personnel-descript">
+        <text>邀请好友</text>
+        <text class="action">一起来抢票</text>
+      </view>
+    </view>
+    <view class="hr"></view>
+    <view class="personnel-item" bindtap="navigateToParkingRecord">
+      <van-icon name="records" size="22px" />
+      <view class="personnel-descript">
+        <text>停车记录</text>
+        <text class="action">></text>
+      </view>
+    </view>
+    <view class="hr"></view>
+    <view class="personnel-item">
+      <van-icon name="envelop-o" size="22px" />
+      <view class="personnel-descript">
+        <text>消息中心</text>
+        <text class="action">></text>
+      </view>
+    </view>
+    <view class="hr"></view>
+    <view class="personnel-item" bindtap="navigateToFeedbackPage">
+      <van-icon name="edit" size="22px" />
+      <view class="personnel-descript">
+        <text>反馈</text>
+        <text class="action">></text>
+      </view>
+    </view>
+    <view class="hr"></view>
+    <view class="personnel-item">
+      <van-icon name="ellipsis" size="22px" />
+      <view class="personnel-descript" style="border:none">
+        <text>更多</text>
+        <text class="action">></text>
+      </view>
+    </view>
+  </view>
+</view>

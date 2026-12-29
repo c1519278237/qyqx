@@ -1,0 +1,20 @@
+<!--pages/carLife/carLife.wxml-->
+<view class="container">
+  <!-- 顶部导航栏 -->
+  <view class="header">
+    <text class="title">车生活资讯</text>
+  </view>
+
+  <!-- 资讯列表 -->
+  <view class="articles-list">
+    <block wx:for="{{articles}}" wx:key="id">
+      <view class="article-item">
+        <view class="article-header">
+          <text class="article-title">{{item.title}}</text>
+          <text class="article-date">{{item.formattedTime}}</text>
+        </view>
+        <text class="article-content">{{item.content}}</text>
+      </view>
+    </block>
+  </view>
+</view>

@@ -1,0 +1,36 @@
+<!--pages/vehicle/vehicle.wxml-->
+<view class="container">
+  <!-- 搜索框 -->
+  <view class="search-container">
+    <input class="search-input" placeholder="搜索" bindinput="search"></input>
+  </view>
+
+  <!-- 表格 -->
+  <view class="table">
+    <scroll-view scroll-y class="scroll-view">
+      <view class="tr">
+        <view class="th">车库ID</view>
+        <view class="th">车牌号</view>
+        <view class="th">进场时间</view>
+        <view class="th">总金额</view>
+        <view class="th">操作</view>
+      </view>
+
+      <block wx:for="{{carList}}" wx:key="index">
+        <view class="tr">
+          <view class="td">
+            {{item.parkingLotId}}
+          </view>
+          <view class="td">{{item.licensePlate}}</view>
+          <view class="td">{{item.entryTime}}</view>
+          <view class="td">{{item.totalCost}}</view>
+
+          <!-- <view class="td"><button class='btn' bindtap="edit">edit</button></view> -->
+          <view class="td">
+            <van-button type="info" size="mini" bindtap="edit">编辑</van-button>
+          </view>
+        </view>
+      </block>
+    </scroll-view>
+  </view>
+</view>

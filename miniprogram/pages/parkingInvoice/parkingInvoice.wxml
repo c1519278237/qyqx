@@ -1,0 +1,65 @@
+<view class="container">
+  <!-- 顶部导航栏 -->
+  <view class="header">
+    <text class="title">开具发票</text>
+  </view>
+
+  <!-- 发票信息表单 -->
+  <form bindsubmit="formSubmit" class="invoice-form">
+    <!-- 发票类型 -->
+    <view class="form-section">
+      <text class="section-label">发票类型</text>
+      <picker class="picker" range="{{invoiceTypes}}" bindchange="bindTypeChange" value="{{selectedTypeIndex}}">
+        <view class="picker-view">{{invoiceTypes[selectedTypeIndex]}}</view>
+      </picker>
+    </view>
+
+    <!-- 发票抬头 -->
+    <view class="form-section">
+      <text class="section-label">发票抬头</text>
+      <input class="input" name="title" placeholder="请输入发票抬头" value="{{form.title}}" bindinput="bindTitleInput" />
+    </view>
+
+    <!-- 纳税人识别号（仅企业发票需要） -->
+    <view class="form-section" wx:if="{{selectedTypeIndex === 1}}">
+      <text class="section-label">纳税人识别号</text>
+      <input class="input" name="taxId" placeholder="请输入纳税人识别号" value="{{form.taxId}}" bindinput="bindTaxIdInput" />
+    </view>
+
+    <!-- 金额 -->
+    <view class="form-section">
+      <text class="section-label">金额</text>
+      <input class="input" name="amount" type="number" placeholder="请输入金额" value="{{form.amount}}" bindinput="bindAmountInput" />
+    </view>
+
+    <!-- 收款方信息 -->
+    <view class="form-section">
+      <text class="section-label">收款方信息</text>
+      <view class="company-info">
+        <text>演示版未配置开票单位</text>
+      </view>
+    </view>
+
+    <!-- 开票方式 -->
+    <view class="form-section">
+      <text class="section-label">开票方式</text>
+      <view class="radio-group">
+        <label class="radio-item">
+          <radio value="email" checked="{{form.method === 'email'}}" bindchange="bindMethodChange" /> 发送到邮箱
+        </label>
+        <label class="radio-item">
+          <radio value="wechat" checked="{{form.method === 'wechat'}}" bindchange="bindMethodChange" /> 微信接收
+        </label>
+      </view>
+
+      <!-- 邮箱地址输入框（仅在选择邮箱方式时显示） -->
+      <view class="email-input" wx:if="{{form.method === 'email'}}">
+        <text class="section-label">邮箱地址</text>
+        <input class="input" name="email" placeholder="请输入邮箱地址" value="{{form.email}}" bindinput="bindEmailInput" />
+      </view>
+    </view>
+
+    <!-- 提交按钮 -->
+    <button form-type="submit" class="submit-btn">提交申请</button>
+  </form>
+</view>

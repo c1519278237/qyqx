@@ -1,0 +1,60 @@
+<!--pages/reservation/reservation.wxml-->
+<view class="container">
+  <!-- 顶部导航栏 -->
+  <view class="header">
+    <text class="title">车位预约</text>
+  </view>
+
+  <!-- 预约表单 -->
+  <form bindsubmit="formSubmit" class="reservation-form">
+    <!-- 停车场选择 -->
+    <view class="form-section">
+      <text class="section-label">停车场</text>
+      <picker class="picker" range="{{parkingLots}}" bindchange="bindParkingLotChange" value="{{selectedParkingLotIndex}}">
+        <view class="picker-view">{{parkingLots[selectedParkingLotIndex]}}</view>
+      </picker>
+    </view>
+
+    <!-- 预约日期 -->
+    <view class="form-section">
+      <text class="section-label">预约日期</text>
+      <picker mode="date" class="picker" value="{{reservationDate}}" bindchange="bindDateChange">
+        <view class="picker-view">{{reservationDate}}</view>
+      </picker>
+    </view>
+
+    <!-- 预约时间 -->
+    <view class="form-section">
+      <text class="section-label">预约时间</text>
+      <picker mode="time" class="picker" value="{{reservationTime}}" bindchange="bindTimeChange">
+        <view class="picker-view">{{reservationTime}}</view>
+      </picker>
+    </view>
+
+    <!-- 车牌号 -->
+    <view class="form-section">
+      <text class="section-label">车牌号</text>
+      <input class="input" name="plateNumber" placeholder="请输入车牌号" value="{{form.plateNumber}}" bindinput="bindPlateNumberInput" />
+    </view>
+
+    <!-- 提交按钮 -->
+    <button form-type="submit" class="submit-btn">提交预约</button>
+  </form>
+
+  <!-- 预约记录 -->
+  <view class="reservation-history">
+    <text class="history-title">预约记录</text>
+    <view class="history-list">
+      <block wx:for="{{reservationHistory}}" wx:key="index">
+        <view class="history-item">
+          <view class="history-info">
+            <text class="history-parking">{{item.parkingLot}}</text>
+            <text class="history-date">{{item.date}} {{item.time}}</text>
+            <text class="history-plate">{{item.plateNumber}}</text>
+          </view>
+          <text class="history-status">{{item.status}}</text>
+        </view>
+      </block>
+    </view>
+  </view>
+</view>

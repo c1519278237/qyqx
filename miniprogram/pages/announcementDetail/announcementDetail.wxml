@@ -1,0 +1,11 @@
+<!--pages/announcementDetail/announcementDetail.wxml-->
+<view class="announcement-detail-container">
+  <view class="announcement-detail-header">
+    <text class="announcement-detail-title">{{announcement.title}}</text>
+  </view>
+  <view class="announcement-detail-content">
+    <image class="announcement-detail-image" src="{{announcement.image}}" mode="aspectFit"></image>
+    <text class="announcement-detail-text">{{announcement.content}}</text>
+    <text class="announcement-detail-time">{{announcement.date}}</text>
+  </view>
+</view>

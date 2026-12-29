@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.example.parking.mapper.ParkingRecordsMapper">
+
+    <update id="updateByCondition" parameterType="com.example.parking.pojo.entity.ParkingRecords">
+        UPDATE parking_records
+        <set>
+            <if test="licensePlate != null">
+                license_plate = #{licensePlate},
+            </if>
+            <if test="exitTime != null">
+                exit_time = #{exitTime},
+            </if>
+            <if test="isDeleted != null">
+                is_deleted = #{isDeleted},
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <select id="listByCondition" resultType="com.example.parking.pojo.entity.ParkingRecords">
+        SELECT * FROM parking_records
+        <where>
+            <if test="licensePlate != null">
+                AND license_plate LIKE CONCAT('%', #{licensePlate}, '%')
+            </if>
+            <if test="entryTime != null">
+                AND entry_time &gt;= #{entryTime}
+            </if>
+            <if test="exitTime != null">
+                AND exit_time &lt;= #{exitTime}
+            </if>
+            <if test="paymentStatus">
+                AND payment_status = #{paymentStatus}
+            </if>
+            AND is_deleted = 0
+        </where>
+    </select>
+
+</mapper>

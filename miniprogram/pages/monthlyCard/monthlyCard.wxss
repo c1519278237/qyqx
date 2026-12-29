@@ -1,0 +1,183 @@
+/* pages/monthlyCard/monthlyCard.wxss */
+/* 基础样式 */
+.container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #f7f7f7;
+  padding: 0 20px;
+}
+
+/* 顶部导航栏 */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 50px;
+  margin-bottom: 20px;
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+}
+
+.back-text {
+  color: #1890ff;
+  font-size: 16px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: bold;
+  color: #333;
+}
+
+/* 月卡详情样式 */
+.card-details {
+  background-color: #fff;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.card-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.card-name {
+  font-size: 20px;
+  font-weight: bold;
+  color: #333;
+}
+
+.card-price {
+  font-size: 20px;
+  color: #ff4d4f;
+}
+
+.card-description {
+  font-size: 14px;
+  color: #666;
+  padding: 10px;
+  background-color: #f9f9f9;
+  border-radius: 5px;
+}
+
+/* 购买表单样式 */
+.purchase-form {
+  background-color: #fff;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.form-section {
+  margin-bottom: 15px;
+}
+
+.section-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: #666;
+}
+
+.input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+.picker {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+}
+
+.picker-view {
+  font-size: 14px;
+}
+
+.amount {
+  font-size: 18px;
+  color: #ff4d4f;
+  font-weight: bold;
+}
+
+.submit-btn {
+  width: 100%;
+  margin-top: 20px;
+  padding: 12px;
+  background-color: #1890ff;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* 购买记录样式 */
+.purchase-history {
+  background-color: #fff;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.history-title {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 15px;
+  color: #333;
+  border-left: 4px solid #2c3e50;
+  padding-left: 10px;
+}
+
+.history-list {
+  margin-top: 15px;
+}
+
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.history-info {
+  flex: 1;
+}
+
+.history-plate,
+.history-date,
+.history-amount {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 5px;
+}
+
+.history-status {
+  font-size: 14px;
+  padding: 5px 10px;
+  border-radius: 3px;
+}
+
+.history-status[status="有效"] {
+  background-color: #f0f9eb;
+  color: #67c23a;
+}
+
+.history-status[status="已过期"] {
+  background-color: #fef0f0;
+  color: #f56c6c;
+}

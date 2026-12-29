@@ -1,0 +1,36 @@
+<!--pages/register/register.wxml-->
+<view class="container">
+  <view class="logo-container">
+    <text class="title">用户注册</text>
+  </view>
+
+  <view class="input-container">
+    <input class="input" placeholder="请输入用户名" bindinput="inputName"></input>
+    <input class="input" type="password" placeholder="请输入密码" bindinput="inputPassword"></input>
+
+    <view class="gender-container">
+      <text class="gender-label">性别：</text>
+      <view class="gender-options">
+        <van-button
+          type="{{sex === 1 ? 'primary' : 'default'}}"
+          size="mini"
+          bindtap="selectMale"
+          custom-style="margin-right:10px"
+        >男</van-button>
+        <van-button
+          type="{{sex === 0 ? 'primary' : 'default'}}"
+          size="mini"
+          bindtap="selectFemale"
+        >女</van-button>
+      </view>
+    </view>
+
+    <view class="button-container">
+      <van-button
+        type="info"
+        bindtap="register"
+        custom-style="width:240px;height:30px;"
+      >立即注册</van-button>
+    </view>
+  </view>
+</view>
