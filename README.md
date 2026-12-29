@@ -49,7 +49,19 @@ mvn "-Dtest=ForecastIT,ForecastCodecTest" test
 
 ![本地 Vue 管理端读取三座演示车库](website/garage.png)
 
-管理端已完成生产构建，并在本地对接 Spring Boot 与临时 H2，通过测试账号注册、登录和车库列表查询。需要常驻数据库时，按[初始化说明](database/)和[后端环境配置](backend/)使用独立的 MySQL 测试库。微信真机和原生 MySQL 8 尚未验证。
+管理端已完成生产构建，并在本地对接 Spring Boot 与临时 H2，通过测试账号注册、登录和车库列表查询。需要常驻数据库时，按[初始化说明](database/)和[后端环境配置](backend/)使用独立的 MySQL 测试库。微信真机尚未验证。
+
+## 原生 MySQL 与浏览器查询
+
+在 Windows x64 上解压 [MySQL Community Server 8.4 的 ZIP 版](https://dev.mysql.com/downloads/mysql/8.4.html)，准备好上文的 Python 依赖、JDK 与 Maven。在仓库根目录运行以下命令，替换 MySQL 解压目录即可。无需启动已有数据库或 Flask 服务。
+
+```powershell
+python database/mysql_demo.py --mysql-home "D:\tools\mysql-8.4.13.1-winx64" --view-seconds 120
+```
+
+看到 `Query demo` 后，在浏览器打开其后的本机地址。这个[网页](backend/src/main/resources/static/availability.html)和小程序请求同一查询接口。默认 2024 年 7 月 1 日 09:00，“演示园区”返回 3 条，“东门”返回 1 条。09:30 园区返回 6 条，三个车库各列出相邻两个整点。页面分开显示模型预计余位、样例记录余位和总容量。
+
+实测 [MySQL 临时实例](database/mysql_demo.py) 和 Spring Boot、Flask、Prophet 联调通过。完成查询演示后，测试会验证历史不足的失败分支并退出。[隔离方式和验证范围](database/README.md#原生-mysql-隔离测试)。
 
 ## 按时间回测
 

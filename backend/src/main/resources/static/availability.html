@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>千预千寻 · 到达余位查询</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5fa;color:#182f4e;font:16px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+main{width:min(1060px,92%);margin:36px auto}
+header,.row,.stats,.tags{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{font-weight:bold;margin-bottom:24px}
+header b{background:#2853d8;display:inline-grid;place-items:center;color:white;border-radius:11px;width:37px;height:37px;font-size:24px;margin-right:12px}
+small,p{font-size:14px;font-weight:400;color:#607493}
+section{background:#102e5b;color:white;padding:30px;border-radius:20px}
+h1,h2,h3,p{margin:0}
+h1{font-size:30px;margin-bottom:18px}
+form{display:grid;grid-template-columns:1.3fr 1.2fr .6fr;gap:16px;align-items:end}
+label{font-size:14px;color:#d4dff5;min-width:0}
+input,button{border:0;border-radius:9px;color:inherit;font:inherit}
+input{display:block;margin-top:6px;padding:0 12px;width:100%;height:46px;color:#152f55;font-size:16px}
+button{cursor:pointer;font-weight:600;background:#e2ebfa;color:#234b99;padding:7px 12px}
+button:hover{filter:brightness(.94)}
+button[type=submit]{height:46px;color:#123251;background:#7ce2cf}
+button:disabled{cursor:default;opacity:.55}
+.tags{margin-top:18px;gap:8px}
+.tags button{background:#214377;color:white;font-size:14px}
+.tags button[aria-pressed=true]{background:white;color:#173f7b}
+.row{margin:26px 0 14px}
+h2{font-size:21px}
+h3{font-size:18px}
+article{display:grid;grid-template-columns:1.2fr 1fr 1.25fr .7fr;align-items:center;gap:15px;background:white;padding:20px 26px;border:1px solid #e2e8f2;border-radius:16px;margin:12px 0}
+strong{display:block;font-size:25px;font-weight:650}
+em{font-style:normal;font-size:13px;color:#526987}
+.stats{align-items:baseline;gap:5px;color:#17765f}
+.stats strong{font-size:32px}
+meter{width:100%;height:11px;display:block;accent-color:#208c7c}
+footer{margin-top:22px}
+#paging{display:flex;gap:12px;align-items:center;justify-content:center}
+[hidden]{display:none!important}
+@media(max-width:760px){
+ main{margin:16px auto}
+ header{margin-bottom:14px}
+ section{padding:18px}
+ form{grid-template-columns:1fr}
+ h1{font-size:24px}
+ article{grid-template-columns:1fr 1fr;padding:14px;gap:10px}
+ .tags button{padding:6px 8px}
+ .row{gap:4px}
+ h3{font-size:16px}
+}
+</style>
+<main>
+<header><div><b>P</b>千预千寻</div><small>本机查询演示　 /　 合成车库数据</small></header>
+<section>
+<h1>到达时，还有多少车位？</h1>
+<form id="query">
+<label>目的地<input id="place" value="演示园区" required maxlength="80" autocomplete="off"></label>
+<label>预计到达时间<input type="datetime-local" id="arrival" value="2024-07-01T09:00" required></label>
+<button type="submit">查询余位 →</button>
+</form>
+<div class="tags" id="tags"><button>演示园区</button><button>东门</button><button>西门</button><button>南门</button></div>
+</section>
+<div class="row"><h2 id="summary" role="status">等待查询</h2><small>到达前后 30 分钟　·　按时间差排序</small></div>
+<div id="results"></div>
+<div id="paging" hidden><button id="prev">上一页</button><span id="number"></span><button id="next">下一页</button></div>
+<footer><p>预计余位来自 Prophet 小时预测，记录余位来自演示车库资料。半点查询会同时列出前后两个整点。仅作历史数据联调，不提供实时车位与预约。</p></footer>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const tags = [...el("tags").children];
+let task, params, page = 1;
+function node(tag, text, style) {
+  const item = document.createElement(tag);
+  item.textContent = text;
+  if (style) item.className = style;
+  return item;
+}
+function card({parkingLot:lot, ds, yhat}) {
+  const section = node("article","");
+  const title = node("div","");
+  title.append(node("h3",lot.name),node("p",lot.address + " · " + lot.parkType));
+  const prediction = node("div","");
+  const count = node("div","","stats");
+  const valid = Number.isInteger(yhat) && yhat >= 0 && yhat <= lot.total;
+  count.append(node("strong",valid ? yhat : yhat == null ? "缺失" : "越界"),node("em","/ " + lot.total + " 位"));
+  prediction.append(node("p","预计余位"),count);
+  if (valid && lot.total > 0) {
+    const meter = node("meter","");
+    meter.max = lot.total;
+    meter.value = yhat;
+    meter.setAttribute("aria-label","预计空位占比");
+    prediction.append(meter);
+  }
+  const time = node("div","");
+  time.append(node("p","预测时刻"), node("strong",ds.slice(11,16)),node("small",ds.slice(0,10)));
+  const actual = node("div","");
+  actual.append(node("p","记录余位"),node("strong",lot.leftNum ?? "—"),node("small",lot.price + " " + lot.priceUnit));
+  section.append(title,time,prediction,actual);
+  return section;
+}
+async function load(n) {
+  if (task) task.abort();
+  const current = task = new AbortController();
+  el("results").replaceChildren();
+  el("paging").hidden = true;
+  el("summary").textContent = "查询中…";
+  for (const b of tags) b.setAttribute("aria-pressed", b.textContent === params.location);
+  try {
+    const query = new URLSearchParams({...params,sortType:1,page:n,pageSize:6});
+    const response = await fetch("/forecast/resultAndSort?" + query, {signal:current.signal,cache:"no-store"});
+    if (!response.ok) throw Error();
+    const {code,data} = await response.json();
+    if (task !== current) return;
+    if (code !== 1 || !Array.isArray(data.list)) throw Error();
+    el("results").replaceChildren(...data.list.map(card));
+    page = n;
+    el("summary").textContent = data.total ? "查询结果 · " + data.total + " 条预测" : "当前地点和时段暂无预测";
+    el("paging").hidden = data.total <= 6;
+    el("prev").disabled = n === 1;
+    el("next").disabled = n * 6 >= data.total;
+    el("number").textContent = n + " / " + Math.ceil(data.total / 6);
+  } catch (e) {
+    if (task === current) el("summary").textContent = "查询失败，请检查本机服务和查询条件。";
+  }
+}
+el("query").onsubmit = event => {
+  event.preventDefault();
+  params = {location:el("place").value.trim(),arrivalTime:el("arrival").value.replace("T"," ")};
+  if (params.location) load(1);
+};
+for (const b of tags) b.onclick = () => {
+  el("place").value = b.textContent;
+  el("place").setCustomValidity("");
+  el("query").requestSubmit();
+};
+el("prev").onclick = () => load(page-1);
+el("next").onclick = () => load(page+1);
+el("place").oninput = e => e.target.setCustomValidity(e.target.value.trim() ? "" : "请输入目的地");
+el("query").requestSubmit();
+</script>
+</html>

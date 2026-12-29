@@ -2,6 +2,14 @@
 
 原归档没有提供建表脚本。这套结构根据 [Java 实体](../backend/src/main/java/com/example/parking/pojo/entity)、[Mapper 与批量写入代码](../backend/src/main/java/com/example/parking/mapper)、[XML 查询](../backend/src/main/resources/mapper)推导。表名和字段对应现有接口，字段宽度、非空约束、精度、默认值、外键和索引是为本地演示选择的。所有样例均为合成数据。
 
+## 原生 MySQL 隔离测试
+
+按[仓库根目录的命令](../README.md#原生-mysql-与浏览器查询)启动 [mysql_demo.py](mysql_demo.py)。仅支持 Windows x64。脚本需要本机已解压的 MySQL 8.4、可用的 `mvn.cmd` 和 Python 预测服务依赖。省略 `--view-seconds` 时直接执行自动测试，设置 1 至 600 秒会在批次重跑后保留浏览器查询时间。
+
+脚本用临时目录初始化新实例，忽略系统 MySQL 配置，禁用 X 协议，只绑定 127.0.0.1。首次启动通过初始化文件设置随机管理口令并创建独立库和临时账号，应用只获得该库的读写及建表权限。Flask 和 Spring Boot 分别使用随机回环端口。正常退出后关闭服务并移除本次数据库，Maven 测试报告保留在 backend/target。无需安装 Windows 服务或提供已有数据库凭据。
+
+验证使用官方 Windows ZIP 8.4.13.1，JDBC 报告 MySQL Server 8.4.13。通过 Druid 直接执行 01 至 03 三份 SQL，生成合成车库和历史。预测、分页、并发写回及第三库历史不足由 [ForecastIT](../backend/src/test/java/com/example/parking/ForecastIT.java) 验证。实际浏览器另外测试了地点切换、半点两个时段、空结果和移动端宽度。仅限本地演示。
+
 ## 升级已有演示库
 
 已有上一版演示库时，**跳过下方初始化步骤**。不要重导种子或历史记录。先备份并暂停预测写入，确认旧表来自本仓库、`probability` 为无自定义默认值的 DOUBLE，且车库编号与预测时间均非空。定制表结构请先单独核对。升级只涉及 `parking_prediction`。
@@ -66,4 +74,4 @@ FROM parking_prediction GROUP BY parking_lot_id;
 
 可用 `GET /parking/details/1` 查车库、`GET /featureicon` 查入口、`GET /announcements` 查公告。预测数据导入后，使用 `GET /forecast/result/1` 查东库。小程序列表请求 `GET /forecast/resultAndSort`，传入 `location=演示园区`、预测范围内的 `arrivalTime`、`sortType=3`、`page=1`、`pageSize=10`。时间窗口包括指定时刻前后各 30 分钟。
 
-已静态比对 10 个实体的所有持久化字段与八个入口名称。在 H2 2.1.214 的 MySQL 兼容模式中，使用独立内存库执行建表和样例写入，临时将 `START TRANSACTION` 换为 `SET AUTOCOMMIT FALSE`，另测了单条采样、预测入库和按车库关联查询。未在原生 MySQL 8 或完整客户端中实测。
+已静态比对 10 个实体的所有持久化字段与八个入口名称。在 H2 2.1.214 的 MySQL 兼容模式中，使用独立内存库执行建表和样例写入，临时将 `START TRANSACTION` 换为 `SET AUTOCOMMIT FALSE`，另测了单条采样、预测入库和按车库关联查询。新库的初始化、预测写入、重复批次和前端查询已在原生 MySQL 8.4.13 复核，旧库升级脚本仍限 H2 测试。
