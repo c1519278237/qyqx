@@ -2,7 +2,27 @@
 
 原归档没有提供建表脚本。这套结构根据 [Java 实体](../backend/src/main/java/com/example/parking/pojo/entity)、[Mapper 与批量写入代码](../backend/src/main/java/com/example/parking/mapper)、[XML 查询](../backend/src/main/resources/mapper)推导。表名和字段对应现有接口，字段宽度、非空约束、精度、默认值、外键和索引是为本地演示选择的。所有样例均为合成数据。
 
-## 初始化顺序
+## 升级已有演示库
+
+已有上一版演示库时，**跳过下方初始化步骤**。不要重导种子或历史记录。先备份并暂停预测写入，确认旧表来自本仓库、`probability` 为无自定义默认值的 DOUBLE，且车库编号与预测时间均非空。定制表结构请先单独核对。升级只涉及 `parking_prediction`。
+
+[独立升级工具](../backend/src/test/java/com/example/parking/PredictionUpgrade.java)由 JDK 17 直接运行，不会启动 Spring 或执行建库脚本。沿用本地环境变量 `PARKING_DB_URL`、`PARKING_DB_USER` 和 `PARKING_DB_PASSWORD`。以下命令在 `database/` 执行，将驱动路径替换为本机 MySQL Connector/J JAR 的实际路径，最后一个参数替换为预期库名。URL 选中的库与该名称必须完全一致。
+
+```sh
+java -cp /path/to/mysql-connector-java-8.0.28.jar ../backend/src/test/java/com/example/parking/PredictionUpgrade.java --check parking
+```
+
+- 只读检查会列出每个重复组的车库编号、预测时刻和行数。发现冲突时退出码非零。两个模式都在任何结构变更前执行检查，不选择或删除重复记录。请先核对冲突来源和保留方案。
+- 检查通过后才使用下面的命令。工具先按需新增联合唯一索引，再允许 `probability` 为空，保留原普通索引和现有数据。MySQL DDL 会隐式提交，若第二步失败，处理原因后可重跑。最后再次只读检查，两项应均为 `true`。
+
+```sh
+java -cp /path/to/mysql-connector-java-8.0.28.jar ../backend/src/test/java/com/example/parking/PredictionUpgrade.java --apply parking
+java -cp /path/to/mysql-connector-java-8.0.28.jar ../backend/src/test/java/com/example/parking/PredictionUpgrade.java --check parking
+```
+
+[升级测试](../backend/src/test/java/com/example/parking/PredictionUpgradeTest.java)可在 `backend/` 运行 `mvn -Dtest=PredictionUpgradeTest test`。测试使用 H2 内存库的 MySQL 兼容模式，覆盖库名校验、重复报告、升级前后逐行比对、重跑和中断后续跑。尚未在原生 MySQL 8 上实测。
+
+## 新建空库的初始化顺序
 
 在隔离的 MySQL 8 实例中新建并选中一个 **utf8mb4 空库**，确保 Java 连接指向同一个库。使用 MySQL 8.0.16 或更新版本，让 CHECK 约束生效。若使用保留了 `carpark.` 限定名的历史版 Mapper，库名也要选 `carpark`，或先统一 Mapper 的库名。以下命令在当前目录启动的 MySQL 客户端内执行。
 
@@ -30,7 +50,7 @@ SOURCE 03_history.sql
 
 - `parking_lot.left_num` 是固定展示值。历史采样和预测写入不会自动修改它。
 - 历史记录写入 `parking(time, capacity, parking_lot_id)`，ID 自增。`time` 为本地 DATETIME，格式为 `yyyy-MM-dd HH:mm:ss`。若走 Java 的 `POST /admin/parking/insertData`，上传带表头的两列 CSV，字段顺序为时间、容量，日期改用 `yyyy/MM/dd HH:mm`，另传 `parkingLotId`。
-- 预测结果写入 `parking_prediction(ds, yhat, yhat_lower, yhat_upper, probability, parking_lot_id)`，ID 自增。`ds` 也使用本地 DATETIME。Java 按区间相对位置计算 `probability`，不能据此推断真实停车成功率。上下界相等时位置为 NULL。新版表对 `(parking_lot_id, ds)` 强制唯一。重跑更新同一行。请在独立空库中使用新版建表脚本复现。旧版普通索引不能防重，若自行迁移，需先核对和处理重复记录，再加唯一约束并允许 `probability` 为空。
+- 预测结果写入 `parking_prediction(ds, yhat, yhat_lower, yhat_upper, probability, parking_lot_id)`，ID 自增。`ds` 也使用本地 DATETIME。Java 按区间相对位置计算 `probability`，不能据此推断真实停车成功率。上下界相等时位置为 NULL。新版表对 `(parking_lot_id, ds)` 强制唯一。重跑更新同一行。旧版普通索引无法防重，已有演示库请按上方说明升级。
 - 两张时序表分别按车库和时间建复合索引，历史表另建全局时间索引。`location` 按地址包含关系匹配，输入“演示园区”可匹配三座车库。地址查询使用前后通配符，普通前缀索引无法直接定位子串。
 
 ## 检查查询
