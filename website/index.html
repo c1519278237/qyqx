@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>千“预”千寻 - 基于 fbprophet 的出行停车辅助系统</title>
+    <title>千“预”千寻 - 基于 Prophet 的出行停车辅助系统</title>
     <style>
         body {
             font-family: 'Arial', sans-serif;
@@ -139,8 +139,8 @@
             <div class="row align-items-center">
                 <div class="col-md-6">
                     <h1 class="display-4 fw-bold">千“预”千寻</h1>
-                    <p class="lead" style="font-size: 1.2rem; font-weight: bold;">基于 fbprophet 的出行停车辅助系统</p>
-                    <p>选择目的地和预计到达时间，比较附近停车场的距离与停车概率。</p>
+                    <p class="lead" style="font-size: 1.2rem; font-weight: bold;">基于 Prophet 的出行停车辅助系统</p>
+                    <p>选择目的地和预计到达时间，按到达时刻查询候选车库、预测余位和预测区间。</p>
                     <a href="#features" class="btn btn-primary btn-lg">了解更多</a>
                 </div>
             </div>
@@ -156,7 +156,7 @@
                     <div class="feature-box">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>
                         <h3>车位预测</h3>
-                        <p>用 fbprophet 分析历史停车记录随时间的变化，估计指定时段的车位情况。</p>
+                        <p>用 Prophet 分析历史停车记录随时间的变化，估计指定时段的车位情况。</p>
                     </div>
                 </div>
                 <div class="col-md-3">
@@ -186,14 +186,14 @@
                     <div class="feature-box">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M8 17v-4M13 17V8M18 17V4"/></svg>
                         <h3>结果展示</h3>
-                        <p>列表会把预测概率换算成百分比，显示预测时刻和停车场距离。选定停车场后，可以在微信中打开对应位置。</p>
+                        <p>列表分开显示预计到达时的余位和车库最近记录的余位。区间位置表示点估计在两条边界间的相对位置，不能据此判断停车成功率。</p>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="feature-box">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h13M2 11h10M2 17h7M18 5v15M14 16l4 4 4-4"/></svg>
                         <h3>推荐排序</h3>
-                        <p>默认采用快捷停车排序。切换到时间、距离或概率优先后，小程序会重新请求排序结果，从第一页开始展示。</p>
+                        <p>按目的地筛选到达时间前后各 30 分钟的记录。支持按时间差或区间位置排序。数据库排好全部候选再分页，切换排序从第一页开始。</p>
                     </div>
                 </div>
             </div>
@@ -204,13 +204,22 @@
 <section class="section" id="demo">
     <div class="container">
         <h2 class="section-title text-center">项目介绍视频</h2>
-        <p class="text-center">原项目演示片段 · 7 秒 · 无声</p>
+        <p class="text-center">早期小程序界面 · 7 秒 · 无声。当前版本的预测余位和区间位置说明见上方。</p>
         <div class="video-container">
             <video controls muted playsinline preload="auto" aria-label="停车查询与结果列表演示">
                 <source src="video.mp4" type="video/mp4">
                 您的浏览器不支持视频标签。
             </video>
         </div>
+    </div>
+</section>
+<section class="section" id="architecture">
+    <div class="container">
+        <h2 class="section-title text-center">从历史序列到车位查询</h2>
+        <p class="text-center">模型在后台生成预测。小程序查询已保存的结果，无需等待模型拟合。</p>
+        <p class="text-center"><a href="https://c1519278237.github.io/projects/parking/#backtest">对比 28 座车库的回测误差</a> · <a href="https://c1519278237.github.io/posts/forecast-replay/">并发预测的写入与重跑</a></p>
+        <a href="architecture.svg"><img loading="lazy" style="width:100%;height:auto" src="architecture.svg" alt="小程序、管理后台、预测调度和数据层的技术架构"></a>
+        <a href="implementation.svg"><img loading="lazy" style="width:100%;height:auto" src="implementation.svg" alt="预测批次校验、事务写入和到达时刻查询的实现时序"></a>
     </div>
 </section>
 <footer class="text-center"><div class="container"><a href="https://github.com/c1519278237/qyqx">c1519278237 / qyqx · 查看项目源码</a></div></footer>
