@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="877" viewBox="0 0 1200 877" role="img" aria-labelledby="title desc">
-<title id="title">千预千寻 · 停车辅助系统  /  技术架构</title><desc id="desc">预测批处理与司机查询通过结果表交接。Flask 无需知道车库主键，Java 不依赖模型内部参数。替换模型仍须兼容 CSV 和 TSV 列序，批处理也要避免临时文件同名。</desc>
+<title id="title">千预千寻 · 停车辅助系统  /  技术架构</title><desc id="desc">批处理按车库调用 Flask，司机查询只读已保存的预测。请求独立传输 CSV，Java 校验响应后整批写入。双方仍需约定列顺序和 720 小时的预测范围。</desc>
 <style>text{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}path{stroke-linecap:round;stroke-linejoin:round}.pulse{animation:flow 1.6s linear infinite;stroke-dasharray:6 8}@keyframes flow{to{stroke-dashoffset:-28}}@media(prefers-reduced-motion:reduce){.pulse{animation:none}}</style>
 <rect x="0" y="0" width="1200" height="877" fill="#f6f9fe" stroke="none" rx="0" />
 <rect x="0" y="0" width="1200" height="68" fill="#112b50" stroke="none" rx="0" />
@@ -84,12 +84,12 @@
 <text x="701" y="466" font-size="17" font-weight="480" text-anchor="middle" fill="#405775">按车库取最近 n 条</text>
 <path d="M505 492h278" stroke="#dfe7f2" stroke-width="1" fill="none" />
 <rect x="507" y="512" width="6" height="25" fill="#006f68" stroke="none" rx="3" />
-<text x="526" y="531" font-size="18" font-weight="650" text-anchor="start" fill="#112b50">模型适配</text>
-<text x="701" y="531" font-size="15.48" font-weight="480" text-anchor="middle" fill="#405775">RestTemplate 发送 CSV</text>
+<text x="526" y="531" font-size="18" font-weight="650" text-anchor="start" fill="#112b50">模型调用</text>
+<text x="701" y="531" font-size="17" font-weight="480" text-anchor="middle" fill="#405775">内存 CSV 逐库上传</text>
 <path d="M505 557h278" stroke="#dfe7f2" stroke-width="1" fill="none" />
 <rect x="507" y="577" width="6" height="25" fill="#006f68" stroke="none" rx="3" />
-<text x="526" y="596" font-size="18" font-weight="650" text-anchor="start" fill="#112b50">结果解析</text>
-<text x="701" y="596" font-size="17" font-weight="480" text-anchor="middle" fill="#405775">TSV 补回车库主键</text>
+<text x="526" y="596" font-size="18" font-weight="650" text-anchor="start" fill="#112b50">结果写入</text>
+<text x="701" y="596" font-size="17" font-weight="480" text-anchor="middle" fill="#405775">校验 TSV 后整批提交</text>
 <rect x="485" y="760" width="318" height="94" fill="#fff" stroke="#bdcde5" rx="10" />
 <path d="M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 3l-4 18" stroke="#006f68" stroke-width="1.9" fill="none" transform="translate(503 777) scale(0.9)"/>
 <text x="654" y="794" font-size="19" font-weight="660" text-anchor="middle" fill="#112b50">Flask · Prophet</text>
@@ -126,12 +126,12 @@
 <text x="1056" y="531" font-size="17" font-weight="480" text-anchor="middle" fill="#405775">到达前后各 30 分钟</text>
 <path d="M860 557h278" stroke="#dfe7f2" stroke-width="1" fill="none" />
 <rect x="862" y="577" width="6" height="25" fill="#6542ad" stroke="none" rx="3" />
-<text x="881" y="596" font-size="18" font-weight="650" text-anchor="start" fill="#112b50">响应组装</text>
-<text x="1056" y="596" font-size="17" font-weight="480" text-anchor="middle" fill="#405775">页内排序与余位展示</text>
+<text x="881" y="596" font-size="18" font-weight="650" text-anchor="start" fill="#112b50">排序分页</text>
+<text x="1056" y="596" font-size="17" font-weight="480" text-anchor="middle" fill="#405775">时间差或区间位置</text>
 <rect x="840" y="760" width="318" height="94" fill="#fff" stroke="#bdcde5" rx="10" />
 <path d="M3 6a9 4 0 1 0 18 0a9 4 0 1 0-18 0v12a9 4 0 0 0 18 0V6 M3 12a9 4 0 0 0 18 0" stroke="#6542ad" stroke-width="1.9" fill="none" transform="translate(858 777) scale(0.9)"/>
 <text x="1009" y="794" font-size="16.33" font-weight="660" text-anchor="middle" fill="#112b50">MySQL · parking_prediction</text>
-<text x="999" y="827" font-size="17" font-weight="500" text-anchor="middle" fill="#405775">每库 720 行，时间、估计与区间</text>
+<text x="999" y="827" font-size="17" font-weight="500" text-anchor="middle" fill="#405775">车库与预测时刻联合唯一</text>
 <path d="M999 629V723" stroke="#8299b7" stroke-width="1.8" fill="none" />
 <path d="M999 629V718" stroke="#2457cb" stroke-width="2" fill="none" class="pulse"/>
 <rect x="888" y="714" width="222" height="30" fill="#e6edf9" stroke="none" rx="7" />
