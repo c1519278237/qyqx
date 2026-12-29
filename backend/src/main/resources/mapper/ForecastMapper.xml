@@ -8,17 +8,23 @@
         FROM parking_prediction prediction
                  INNER JOIN parking_lot lot ON prediction.parking_lot_id = lot.id
         WHERE lot.address LIKE CONCAT('%', #{location}, '%')
-
+        ORDER BY prediction.ds, prediction.parking_lot_id
     </select>
 
     <select id="getResultByLocationAndArrivalTime" resultType="com.example.parking.pojo.entity.ParkingPrediction">
-        SELECT * FROM parking_prediction
+        SELECT *, ABS(TIMESTAMPDIFF(SECOND, ds, CAST(#{arrivalTime} AS DATETIME))) AS arrival_gap FROM parking_prediction
         WHERE parking_lot_id IN (
             SELECT id FROM parking_lot
             WHERE address LIKE CONCAT('%', #{location}, '%')
         )
           AND ds BETWEEN TIMESTAMPADD(MINUTE, -30, CAST(#{arrivalTime} AS DATETIME))
                      AND TIMESTAMPADD(MINUTE,  30, CAST(#{arrivalTime} AS DATETIME))
+        ORDER BY
+        <choose>
+            <when test="sortType == 3">probability DESC,</when>
+            <otherwise>arrival_gap,</otherwise>
+        </choose>
+        ds, parking_lot_id
     </select>
 
 </mapper>

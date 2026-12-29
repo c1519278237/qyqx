@@ -32,3 +32,24 @@ def test_forecast():
     assert len(frame) == 720 and not frame.isna().any().any()
     assert (frame.ds == pd.date_range("2024-07-01", periods=720, freq="h")).all()
     assert (frame.yhat_lower <= frame.yhat_upper).all()
+
+
+@pytest.mark.parametrize("failure", ["nan", "inf", "gap", "reversed", "truncated", "overflow", "flat"])
+def test_output_contract(monkeypatch, failure):
+    def stub(df):
+        if failure == "overflow":
+            raise OverflowError()
+        times = pd.date_range(df.ds.max(), periods=721, freq="h")[1:]
+        result = pd.DataFrame(dict(ds=times, yhat=1., yhat_lower=1., yhat_upper=1.))
+        if failure in ("nan", "inf"):
+            result.loc[0, "yhat"] = float(failure)
+        if failure == "gap":
+            result.loc[0, "ds"] = times[1]
+        if failure == "reversed":
+            result.loc[0, "yhat_upper"] = 0.
+        return result.iloc[:-1] if failure == "truncated" else result
+
+    monkeypatch.setattr("api.forecast_frame", stub)
+    payload = b"2024/01/01 12:00,1\n2024/01/01 13:00,1\n"
+    response = app.test_client().post("/forecast", data={"file": (BytesIO(payload), "test.csv")})
+    assert response.status_code == (200 if failure == "flat" else 422)

@@ -3,7 +3,7 @@ package com.example.parking;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
+import java.util.concurrent.CompletableFuture;
 import org.springframework.boot.SpringApplication;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.init.ScriptUtils;
@@ -31,6 +31,10 @@ class ForecastIT {
     private String base;
 
     private JsonNode request(String path, boolean post) throws Exception {
+        return request(path, post, 1);
+    }
+
+    private JsonNode request(String path, boolean post, int code) throws Exception {
         var builder = HttpRequest.newBuilder(URI.create(base + path)).timeout(Duration.ofMinutes(3));
         if (post) builder.POST(HttpRequest.BodyPublishers.noBody());
         var response = http.send(builder.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
@@ -38,12 +42,12 @@ class ForecastIT {
                 + " " + response.body().substring(0, Math.min(response.body().length(), 180)));
         assertEquals(200, response.statusCode());
         var envelope = json.readTree(response.body());
-        assertEquals(1, envelope.path("code").asInt(), response.body());
+        assertEquals(code, envelope.path("code").asInt(), response.body());
         return envelope.path("data");
     }
 
     @Test
-    void predictAndFilter(@TempDir Path tmp) throws Exception {
+    void predictAndFilter() throws Exception {
         String url = "jdbc:h2:mem:demo" + UUID.randomUUID().toString().replace("-", "")
                 + ";MODE=MySQL;DATABASE_TO_LOWER=TRUE;NON_KEYWORDS=USER,TIME";
         try (var context = SpringApplication.run(ParkingApplication.class,
@@ -52,7 +56,7 @@ class ForecastIT {
                 "--spring.datasource.password=", "--spring.datasource.driver-class-name=org.h2.Driver",
                 "--spring.datasource.type=com.zaxxer.hikari.HikariDataSource",
                 "--spring.datasource.hikari.jdbc-url=" + url,
-                "--parking.csv-directory=" + tmp, "--api.url=http://127.0.0.1:5000/forecast")) {
+                "--api.url=http://127.0.0.1:5000/forecast")) {
             base = "http://127.0.0.1:" + context.getEnvironment().getRequiredProperty("local.server.port");
             DataSource source = context.getBean(DataSource.class);
             try (var connection = source.getConnection()) {
@@ -91,7 +95,37 @@ class ForecastIT {
             var east = request(query + URLEncoder.encode("东门", StandardCharsets.UTF_8), false).path("list");
             assertEquals(1, east.size());
             assertEquals(1, east.get(0).path("parkingLot").path("id").asInt());
+            String area = URLEncoder.encode("演示园区", StandardCharsets.UTF_8);
+            for (int page = 1; page <= 3; page++) {
+                var part = request(query.replace("page=1&pageSize=10", "page=" + page + "&pageSize=1") + area, false);
+                assertEquals(3, part.path("total").asInt());
+                assertEquals(page, part.path("pageNum").asInt());
+                assertEquals(list.get(page - 1), part.path("list").get(0));
+            }
+            request(query.replace("sortType=3", "sortType=2") + area, false, 0);
+            request(query.replace("2024-07-01", "2024-02-31") + area, false, 0);
+            request(query.replace("page=1", "page=0") + area, false, 0);
+            request("/admin/forecast/all-with-n?n=1", true, 0);
+            var minute = request(query.replace("09:00:00", "09:30").replace("sortType=3", "sortType=1") + area, false);
+            assertEquals(6, minute.path("total").asInt());
+            assertTrue(minute.path("list").get(0).path("ds").asText().contains("09:00"));
             Files.writeString(Path.of("target", "forecast-filter.json"), json.writerWithDefaultPrettyPrinter().writeValueAsString(list));
+            var ids = db.queryForList("SELECT id FROM parking_prediction ORDER BY id", Long.class);
+            db.update("UPDATE parking_prediction SET probability = NULL WHERE parking_lot_id = 1");
+            assertTrue(request(query + area, false).path("list").get(2).path("probability").isNull());
+            var replay = CompletableFuture.runAsync(() -> {
+                try { request("/admin/forecast", true); }
+                catch (Exception ex) { throw new RuntimeException(ex); }
+            });
+            request("/admin/forecast/all-with-n?n=720", true);
+            replay.join();
+            assertEquals(ids, db.queryForList("SELECT id FROM parking_prediction ORDER BY id", Long.class));
+            assertEquals(2160, db.queryForObject("SELECT COUNT(probability) FROM parking_prediction", Integer.class));
+            System.out.println("Concurrent replay preserved all 2160 row IDs");
+            db.update("DELETE FROM parking WHERE parking_lot_id = 3 AND time < (SELECT MAX(time) FROM parking WHERE parking_lot_id = 3)");
+            db.update("UPDATE parking_prediction SET probability = NULL");
+            request("/admin/forecast", true, 0);
+            assertEquals(0, db.queryForObject("SELECT COUNT(probability) FROM parking_prediction", Integer.class));
         }
     }
 }

@@ -13,7 +13,7 @@
         </label>
       </view>
     </radio-group>
-    <text class="query-note">预计到达 {{startTime}}，查询前后各 30 分钟的预测。排序仅作用于当前页。</text>
+    <text class="query-note">预计到达 {{startTime}}，查询前后各 30 分钟的预测。按所选条件排序后分页。</text>
     <text class="query-note">区间位置表示预测值在预测上下界之间的相对位置，不能代表停车成功率。</text>
   </view>
 
@@ -66,7 +66,8 @@
     <view class="no-more" wx:if="{{isNoMore && parkingList.length > 0}}">
       <text>已经到底了~</text>
     </view>
-    <view class="empty" wx:if="{{!isLoading && parkingList.length === 0}}">
+    <button wx:if="{{loadFailed}}" bindtap="loadNext">查询失败，点击重试</button>
+    <view class="empty" wx:if="{{!isLoading && !loadFailed && parkingList.length === 0}}">
       <van-icon name="info-o" size="22px" />
       <text>暂无停车场数据</text>
     </view>

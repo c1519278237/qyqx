@@ -1,40 +1,28 @@
 package com.example.parking.service.Impl;
 
-import com.example.parking.constant.StrategyConstant;
-import com.example.parking.mapper.ParkingLotMapper;
+import com.example.parking.mapper.*;
 import com.example.parking.pojo.dto.ParkingPredictionDTO;
-import com.example.parking.pojo.entity.ParkingLot;
+import com.example.parking.pojo.entity.*;
 import com.example.parking.pojo.vo.ParkingPredictionVO;
 import com.example.parking.service.ForecastService;
-import com.example.parking.pojo.entity.Parking;
-import com.example.parking.pojo.entity.ParkingPrediction;
-import com.example.parking.mapper.ForecastMapper;
-import com.example.parking.mapper.ParkingMapper;
-import com.example.parking.utils.ParkingPredictionComparator;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.FileSystemResource;
-import org.springframework.core.io.Resource;
-import org.springframework.http.*;
-import org.springframework.http.converter.ByteArrayHttpMessageConverter;
-import org.springframework.http.converter.FormHttpMessageConverter;
-import org.springframework.http.converter.StringHttpMessageConverter;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
-
-import java.io.*;
+import com.github.pagehelper.Page;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 
 @Service
 public class ForecastServiceImpl implements ForecastService {
@@ -50,238 +38,111 @@ public class ForecastServiceImpl implements ForecastService {
     @Value("${api.url}")
     private String apiUrl;
 
-    @Value("${parking.csv-directory:.}")
-    private String csvDirectory;
+    @Autowired
+    private TransactionTemplate transactions;
+    private static final DateTimeFormatter TIMESTAMP = DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm:ss")
+            .withResolverStyle(java.time.format.ResolverStyle.STRICT);
+    private final RestTemplate client = client();
 
-    private RestTemplate restTemplate = new RestTemplate();
-
-    public List<Parking> getAllParkingData() {
-        return parkingMapper.find();
+    private static RestTemplate client() {
+        var factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(5000);
+        factory.setReadTimeout(120000);
+        return new RestTemplate(factory);
     }
 
-    public File createCSVFile(List<Parking> parkingList)  {
+    static ByteArrayResource history(List<Parking> rows) {
+        var csv = new StringBuilder();
+        for (Parking row : rows) {
+            csv.append(row.getFormattedTime()).append(',').append(row.getCapacity()).append('\n');
+        }
+        return new ByteArrayResource(csv.toString().getBytes(StandardCharsets.UTF_8)) {
+            @Override public String getFilename() { return "history.csv"; }
+        };
+    }
 
-        File csvFile = new File(csvDirectory, "data.csv");
+    private static double number(String text) {
+        double v = Double.parseDouble(text);
+        if (!Double.isFinite(v)) throw new IllegalArgumentException("Non-finite forecast");
+        return v;
+    }
 
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(csvFile))) {
-
-            for (Parking parking : parkingList) {
-                Date ds = parking.getTime();
-                int dy = parking.getCapacity();
-                SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/dd HH:mm");
-                String formattedTime = sdf.format(ds);
-                writer.write(formattedTime + "," + dy);
-                writer.newLine();
+    static List<ParkingPrediction> parseResponse(byte[] body, Long lot, LocalDateTime last) {
+        if (body == null) throw new IllegalArgumentException("Missing forecast");
+        String[] lines = new String(body, StandardCharsets.UTF_8).split("\\R");
+        if (lines.length != 721 || !lines[0].equals("ds\tyhat\tyhat_lower\tyhat_upper")) {
+            throw new IllegalArgumentException("Expected 720 hourly predictions");
+        }
+        var predictions = new ArrayList<ParkingPrediction>();
+        for (int i = 1; i < lines.length; i++) {
+            String[] fields = lines[i].split("\t", -1);
+            if (fields.length != 4 || !last.plusHours(i).format(TIMESTAMP).equals(fields[0])) {
+                throw new IllegalArgumentException("Unexpected forecast timestamp or columns");
             }
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-
-        return csvFile;
-    }
-
-    public byte[] sendCSVToAPI(File csvFile)  {
-
-        restTemplate.getMessageConverters().add(new ByteArrayHttpMessageConverter());
-        restTemplate.getMessageConverters().add(new FormHttpMessageConverter());
-        restTemplate.getMessageConverters().add(new MappingJackson2HttpMessageConverter());
-        restTemplate.getMessageConverters().add(new StringHttpMessageConverter());
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
-        FileSystemResource resource = new FileSystemResource(csvFile);
-        MultiValueMap<String, Object> request = new LinkedMultiValueMap<>();
-        request.add("file", resource);
-        HttpEntity<MultiValueMap<String, Object>> entity = new HttpEntity<>(request, headers);
-        ResponseEntity<byte[]> response = restTemplate.exchange(apiUrl, HttpMethod.POST, entity, byte[].class);
-        return response.getBody();
-    }
-
-    public List<ParkingPrediction> parseResponse(byte[] result)  {
-
-        List<ParkingPrediction> predictionList = new ArrayList<>();
-        String[] lines = new String(result, StandardCharsets.UTF_8).split("\n");
-        boolean firstLine = true;
-        for (String line : lines) {
-            if (firstLine) {
-                firstLine = false;
-                continue;
+            double y = number(fields[1]), lower = number(fields[2]), upper = number(fields[3]);
+            double width = upper - lower;
+            if (width < 0 || !Double.isFinite(width) || Math.floor(y) < Integer.MIN_VALUE
+                    || Math.floor(y) > Integer.MAX_VALUE) {
+                throw new IllegalArgumentException("Invalid forecast range");
             }
-            String[] fields = line.split("\t");
-            if (fields.length == 4) {
-                ParkingPrediction prediction = new ParkingPrediction();
-                prediction.setDs(fields[0]);
-                prediction.setYhat(Double.parseDouble(fields[1]));
-                prediction.setYhatLower(Double.parseDouble(fields[2]));
-                prediction.setYhatUpper(Double.parseDouble(fields[3]));
-                predictionList.add(prediction);
+            Double position = width == 0 ? null : (y - lower) / width;
+            if (position != null && !Double.isFinite(position)) {
+                throw new IllegalArgumentException("Invalid interval position");
             }
+            predictions.add(new ParkingPrediction(null, fields[0], y, lower, upper, position, lot));
         }
-        return predictionList;
-    }
-
-    public void saveToDB(List<ParkingPrediction> predictionList) {
-
-        for (ParkingPrediction prediction : predictionList) {
-            forecastMapper.insert(prediction);
-        }
-    }
-
-    public File saveResponseToFile(byte[] result)  {
-
-        File outputFile = new File(csvDirectory, "output.csv");
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(outputFile))) {
-            String[] lines = new String(result, StandardCharsets.UTF_8).split("\n");
-            for (String line : lines) {
-                String[] fields = line.split("\t");
-                if (fields.length == 4) {
-                    writer.write(String.join(",", fields) + "\n");
-                }
-            }
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-        return outputFile;
-    }
-
-    public Resource createResource(File file) {
-
-        return new FileSystemResource(file);
-    }
-
-    public List<ParkingPrediction> getAllParkingPredictions() {
-        return forecastMapper.getAllPredictions();
-    }
-
-    public List<ParkingPredictionVO> getParkingPredictions(Long parkinglotid) {
-        List<ParkingPrediction> parkingPredictionList = forecastMapper.getPredictions(parkinglotid);
-        List<ParkingPredictionVO> parkingPredictionVOS = newBeanUtils(parkingPredictionList);
-        return parkingPredictionVOS;
-    }
-
-    public List<ParkingPredictionVO> getResult(String location) {
-
-        List<ParkingPrediction> parkingPredictionList = forecastMapper.getProbabilityResult(location);
-        List<ParkingPredictionVO> parkingPredictionVOS = newBeanUtils(parkingPredictionList);
-
-        return parkingPredictionVOS;
-    }
-
-    @Override
-    public List<ParkingPrediction> getResultByLocationAndArrivalTime(String location, String arrivalTime) {
-
-        return forecastMapper.getResultByLocationAndArrivalTime(location, arrivalTime);
-    }
-
-    @Override
-    public List<ParkingPredictionVO> getResultAndSort(ParkingPredictionDTO parkingPredictionDTO) {
-        String location = parkingPredictionDTO.getLocation();
-        String arrivalTime = parkingPredictionDTO.getArrivalTime();
-        Integer sortType = parkingPredictionDTO.getSortType();
-
-        List<ParkingPrediction> parkingPredictions = forecastMapper.getResultByLocationAndArrivalTime(location, arrivalTime);
-
-        long currentTimestamp = System.currentTimeMillis();
-
-        if (StrategyConstant.TIME_PRIORITY == sortType) {
-
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-            parkingPredictions.sort((p1, p2) -> {
-                try {
-                    Date ds1 = sdf.parse(p1.getDs());
-                    Date ds2 = sdf.parse(p2.getDs());
-                    long diff1 = Math.abs(ds1.getTime() - currentTimestamp);
-                    long diff2 = Math.abs(ds2.getTime() - currentTimestamp);
-                    return Long.compare(diff1, diff2);
-                } catch (ParseException e) {
-
-                    return 0;
-                }
-            });
-        }
-
-        else if (StrategyConstant.PROBABILITY_PRIORITY == sortType) {
-
-            parkingPredictions.sort((p1, p2) -> Double.compare(p2.getProbability(), p1.getProbability()));
-        }
-
-        else if (StrategyConstant.DISTANCE_PRIORITY == sortType) {
-
-        }
-
-        else if (StrategyConstant.QUICK_PARKING == sortType) {
-
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-            parkingPredictions.sort((p1, p2) -> {
-                try {
-
-                    Date ds1 = sdf.parse(p1.getDs());
-                    Date ds2 = sdf.parse(p2.getDs());
-                    long diff1 = Math.abs(ds1.getTime() - currentTimestamp);
-                    long diff2 = Math.abs(ds2.getTime() - currentTimestamp);
-
-                    double prob1 = p1.getProbability();
-                    double prob2 = p2.getProbability();
-
-                    double distance1 = 0.0;
-                    double distance2 = 0.0;
-
-                    double score1 = 0.7 * diff1 + 0.2 * (1 - prob1) + 0.1 * distance1;
-                    double score2 = 0.7 * diff2 + 0.2 * (1 - prob2) + 0.1 * distance2;
-
-                    return Double.compare(score1, score2);
-                } catch (ParseException e) {
-
-                    return 0;
-                }
-            });
-        }
-
-        List<ParkingPredictionVO> parkingPredictionVOList = newBeanUtils(parkingPredictions);
-        return parkingPredictionVOList;
-    }
-
-    private List<ParkingPredictionVO> newBeanUtils(List<ParkingPrediction> parkingPredictionList){
-        List<ParkingPredictionVO> parkingPredictionVOS = new ArrayList<>();
-
-        for (ParkingPrediction prediction : parkingPredictionList) {
-            ParkingPredictionVO predictionVO = new ParkingPredictionVO();
-            BeanUtils.copyProperties(prediction, predictionVO);
-
-            predictionVO.setYhat((int) Math.floor(prediction.getYhat()));
-
-            BigDecimal probability = new BigDecimal(prediction.getProbability()).setScale(3, RoundingMode.HALF_UP);
-            predictionVO.setProbability(probability.doubleValue());
-
-            ParkingLot parkingLot = parkingLotMapper.find(prediction.getParkingLotId());
-            predictionVO.setParkingLot(parkingLot);
-
-            parkingPredictionVOS.add(predictionVO);
-        }
-        return parkingPredictionVOS;
+        return predictions;
     }
 
     public void forecastAllParkingLotsWithN(int n) {
-        List<Long> parkingLotIds = parkingMapper.findAllParkingLotIds();
-        for (Long parkingLotId : parkingLotIds) {
-            List<Parking> parkingList = parkingMapper.findLatestNByParkingLotId(parkingLotId, n);
-            if (parkingList.isEmpty()) {
-                continue;
-            }
-
-            File csvFile = createCSVFile(parkingList);
-            byte[] result = sendCSVToAPI(csvFile);
-            List<ParkingPrediction> predictionList = parseResponse(result);
-
-            for (ParkingPrediction prediction : predictionList) {
-                double y = prediction.getYhat();
-                double lower = prediction.getYhatLower();
-                double upper = prediction.getYhatUpper();
-                double probability = (y - lower) / (upper - lower);
-                prediction.setProbability(probability);
-                prediction.setParkingLotId(parkingLotId);
-            }
-            saveToDB(predictionList);
+        if (n < 2) throw new IllegalArgumentException("Insufficient history");
+        var batch = new ArrayList<ParkingPrediction>();
+        for (Long lot : parkingMapper.findAllParkingLotIds()) {
+            List<Parking> rows = parkingMapper.findLatestNByParkingLotId(lot, n);
+            if (rows.size() < 2) throw new IllegalArgumentException("Insufficient history");
+            var request = new LinkedMultiValueMap<String, Object>();
+            request.add("file", history(rows));
+            byte[] response = client.postForObject(apiUrl, request, byte[].class);
+            LocalDateTime last = rows.get(0).getTime().toInstant().atZone(ZoneId.systemDefault())
+                    .toLocalDateTime().truncatedTo(ChronoUnit.MINUTES);
+            batch.addAll(parseResponse(response, lot, last));
         }
+        if (batch.isEmpty()) throw new IllegalArgumentException("Missing history");
+        // No database transaction is held while waiting for Flask.
+        transactions.executeWithoutResult(status -> batch.forEach(forecastMapper::upsert));
+    }
+
+    public List<ParkingPredictionVO> getParkingPredictions(Long id) {
+        return views(forecastMapper.getPredictions(id));
+    }
+
+    public List<ParkingPredictionVO> getResult(String location) {
+        return views(forecastMapper.getProbabilityResult(location));
+    }
+
+    public List<ParkingPredictionVO> getResultAndSort(ParkingPredictionDTO query) {
+        return views(forecastMapper.getResultByLocationAndArrivalTime(query));
+    }
+
+    private List<ParkingPredictionVO> views(List<ParkingPrediction> rows) {
+        List<ParkingPredictionVO> result = new ArrayList<>();
+        if (rows instanceof Page<?>) {
+            var page = (Page<?>) rows;
+            var mapped = new Page<ParkingPredictionVO>(page.getPageNum(), page.getPageSize());
+            mapped.setTotal(page.getTotal());
+            result = mapped;
+        }
+        var lots = new HashMap<Long, ParkingLot>();
+        for (ParkingPrediction row : rows) {
+            var view = new ParkingPredictionVO();
+            BeanUtils.copyProperties(row, view);
+            view.setYhat((int) Math.floor(row.getYhat()));
+            if (row.getProbability() != null) {
+                view.setProbability(BigDecimal.valueOf(row.getProbability()).setScale(3, RoundingMode.HALF_UP).doubleValue());
+            }
+            view.setParkingLot(lots.computeIfAbsent(row.getParkingLotId(), parkingLotMapper::find));
+            result.add(view);
+        }
+        return result;
     }
 }

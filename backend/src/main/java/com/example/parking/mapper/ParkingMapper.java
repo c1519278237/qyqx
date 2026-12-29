@@ -28,6 +28,6 @@ public interface ParkingMapper {
     @Select("SELECT * FROM parking WHERE parking_lot_id = #{parkingLotId} ORDER BY time DESC LIMIT #{n}")
     List<Parking> findLatestNByParkingLotId(@Param("parkingLotId") Long parkingLotId, @Param("n") int n);
 
-    @Select("SELECT DISTINCT parking_lot_id FROM parking")
+    @Select("SELECT DISTINCT parking_lot_id FROM parking ORDER BY parking_lot_id")
     List<Long> findAllParkingLotIds();
 }

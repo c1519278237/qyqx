@@ -89,6 +89,11 @@ Page({
     const endStation = e.detail.value.endStation; // 目的地
     const timeValue = this.data.timeValue; // 日期
 
+    if (!endStation || !endStation.trim() || !timeValue) {
+      wx.showToast({title: '请填写目的地和到达时间', icon: 'none'});
+      return;
+    }
+
     // 添加到历史记录
     const newHistoryItem = `${startStation}->${endStation}`;
     let history = this.data.history;
@@ -103,7 +108,7 @@ Page({
     }
 
     wx.navigateTo({ // 跳转到查询结果页面
-      url: '../parkingList/parkingList?startStation=' + startStation + '&endStation=' + endStation + '&timeValue=' + timeValue,
+      url: '../parkingList/parkingList?startStation=' + encodeURIComponent(startStation || '') + '&endStation=' + encodeURIComponent(endStation.trim()) + '&timeValue=' + encodeURIComponent(timeValue),
     });
   },
 

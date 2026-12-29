@@ -14,9 +14,10 @@
 ## 一次预测如何流转
 
 1. `POST /admin/parking/insertData` 接收 multipart 参数 `file` 和 `parkingLotId`。[导入服务](src/main/java/com/example/parking/service/Impl/ParkingServiceImpl.java)跳过首行，读取逗号分隔的时间和容量，时间格式为 `yyyy/MM/dd HH:mm`。
-2. `POST /admin/forecast` 遍历车库取历史记录。[默认查询](src/main/java/com/example/parking/mapper/ParkingMapper.java)虽然名为 `findLatest1000ByParkingLotId`，SQL 仅按车库筛选。若需明确取最近 n 条，`POST /admin/forecast/all-with-n?n=100` 使用按时间倒序且带 LIMIT 的另一条查询。
-3. [预测服务](src/main/java/com/example/parking/service/Impl/ForecastServiceImpl.java)将时间与容量写为**无表头、逗号分隔**的 `data.csv`，以 multipart 字段 `file` 发送至本地 Flask 的 `POST /forecast`。返回值按 UTF-8 解码，跳过首行，再按**制表符**读取四列 `ds`、`yhat`、`yhat_lower`、`yhat_upper`。并行任务会共用同名临时文件，联调时应避免同时触发多个预测任务。
-4. [管理端控制器](src/main/java/com/example/parking/controller/admin/ForecastController.java)按车库保存结果。字段 `probability` 取值为 `(yhat - lower) / (upper - lower)`，只反映点预测在区间内的相对位置。上下界重合时没有除零保护。不能将它当作已校准的停车成功概率。
+2. 两个批量接口共用[预测服务](src/main/java/com/example/parking/service/Impl/ForecastServiceImpl.java)。默认 `POST /admin/forecast` 每库取最新 1,000 条，`POST /admin/forecast/all-with-n?n=720` 可指定条数。只处理有历史记录的车库，每库至少两条。
+3. Java 将各库历史在内存中编码为无表头 UTF-8 CSV，通过 multipart 字段 `file` 上传到 Flask。连接和读取超时分别为 5 秒和 120 秒。Java 校验 TSV 列名、时间连续性、数值有限性和上下界顺序。历史不足、模型调用失败或结果非法时，接口返回 `code=0`，本批不写入。
+4. 全部预测通过校验后才开启事务，依次执行 [INSERT ON DUPLICATE KEY UPDATE](src/main/java/com/example/parking/mapper/ForecastMapper.java)。必须使用[新版唯一索引](../database/README.md)。同一车库同一时刻保留一行，最后写入的结果生效。重复请求仍会重新拟合，预测窗口外的旧行保留。整批结果保存在内存，适用于小规模演示。
+5. `probability` 取 `(yhat - lower) / (upper - lower)`，只表示区间位置。零宽区间保留点预测，位置为 null。显示的余位沿用向下取整规则。
 
 ## 查询接口
 
@@ -26,12 +27,12 @@
 | `GET /forecast` | Java 服务读取最近的停车记录并按时间排序。与 Flask 的同名 POST 接口分属两个服务。 |
 | `GET /forecast/result/{parkinglotid}` | 读取指定车库的预测结果。 |
 | `GET /forecast/result` | 根据 `location` 匹配地址，接受分页参数 `page`、`pageSize`。 |
-| `GET /forecast/resultAndSort` | 在地点和分页参数之外读取 `arrivalTime`、`sortType`。按地址及到达时刻前后各 30 分钟筛选，在当前页内排序。 |
+| `GET /forecast/resultAndSort` | 在地点和分页参数之外读取 `arrivalTime`、`sortType`。按地址及到达时刻前后各 30 分钟筛选，先排序再分页。 |
 | `GET /announcements`、`GET /featureicon` | 读取公告与功能图标。 |
 | `POST /user/feedback/create`、`GET /admin/feedback/all` | 提交反馈和读取反馈列表。 |
 | `POST /zhipuai/generate` | 接收含 `prompt` 的 JSON，调用另行配置的模型接口。 |
 
-[筛选 SQL](src/main/resources/mapper/ForecastMapper.xml)与[用户端控制器](src/main/java/com/example/parking/controller/user/ForecastController.java)共同决定返回范围。`sortType=1` 按预测时刻与当前系统时刻的差值排序，`3` 按上述区间相对位置降序。距离优先分支 `2` 留空，快捷停车 `4` 的距离项固定为零，时间项直接使用毫秒差。现有代码没有完整实现价格、车位功能和真实距离的联合推荐。
+[筛选 SQL](src/main/resources/mapper/ForecastMapper.xml)与[用户端控制器](src/main/java/com/example/parking/controller/user/ForecastController.java)共同决定返回范围。`sortType=1` 按与到达时间的绝对秒差升序，`3` 按区间位置降序。相同时依次按时刻、车库编号排序。时间格式为 `yyyy-MM-dd HH:mm` 或带秒，页码从 1 开始，每页 1 至 100 条。空地点、非法时间和未实现的距离或快捷排序返回 `code=0`。本接口没有联合优化价格、距离和车位功能。
 
 ## 本地配置与限制
 
@@ -44,12 +45,12 @@ python ../forecast/api.py
 ```
 
 ```sh
-mvn -Dtest=ForecastIT test
+mvn "-Dtest=ForecastIT,ForecastCodecTest" test
 ```
 
-[ForecastIT](src/test/java/com/example/parking/ForecastIT.java) 使用测试专用的 h2demo 配置，在随机本机端口启动 Spring Boot，创建独立 H2 内存库。它依次导入 01 建表、02 基础样例和 03 历史序列，适配 H2 事务语法，不加载预先生成的预测记录。Java 服务按车库上传数据，再从数据库读取预测数量并验证小程序的筛选请求。测试时的 CSV 位于临时目录。执行完成后 Java 服务及数据库自动关闭，手动启动的 Flask 可在第一个终端按 Ctrl+C 停止。
+[ForecastIT](src/test/java/com/example/parking/ForecastIT.java) 使用测试专用的 h2demo 配置，在随机本机端口启动 Spring Boot，创建独立 H2 内存库。它依次导入 01 建表、02 基础样例和 03 历史序列，适配 H2 事务语法，不加载预先生成的预测记录。Java 服务按车库上传数据，再从数据库读取预测数量并验证小程序的筛选请求。请求不依赖共享 CSV 文件。执行完成后 Java 服务及数据库自动关闭，手动启动的 Flask 可在第一个终端按 Ctrl+C 停止。
 
-本地联调使用 Maven 3.9.11、JBR 25 和 Java 17 编译目标。三座演示车库各有 720 条历史记录。调用 `POST /admin/forecast/all-with-n?n=720` 后，Flask 收到三次请求并全部返回 HTTP 200。空预测表新增 2,160 条记录，每库覆盖 2024 年 7 月 1 日 00:00 至 7 月 30 日 23:00。按 7 月 1 日 09:00 查询，“演示园区”返回三座车库，“东门”返回一座。完整的三条筛选结果保存在测试生成的 `target/forecast-filter.json`。这次联调验证了传输、入库和查询，未测试原生 MySQL、微信客户端或真实停车场预测精度。
+本地联调使用 Maven 3.9.11、JBR 25 和 Java 17 编译目标。三座演示车库各有 720 条历史记录。调用 `POST /admin/forecast/all-with-n?n=720` 后，Flask 收到三次请求并全部返回 HTTP 200。空预测表新增 2,160 条记录，每库覆盖 2024 年 7 月 1 日 00:00 至 7 月 30 日 23:00。按 7 月 1 日 09:00 查询，“演示园区”返回三座车库，“东门”返回一座。完整的三条筛选结果保存在测试生成的 `target/forecast-filter.json`。测试还比较了单页和分三页的顺序，同时提交两个批次后核对全部 2,160 个预测编号，并验证第三库历史不足时前两库的结果也不会写入。这次联调验证了传输、入库和查询，未测试原生 MySQL、微信客户端或真实停车场预测精度。
 
 兼容性调整包括移除历史库名前缀、消除附近车库查询中的重复距离列，并以 TIMESTAMPADD 表达同一时间窗口。构建时显式启用 Lombok 注解处理。Maven 仍会报告旧版 Druid 依赖模型及 Commons IO 迁移警告。
 

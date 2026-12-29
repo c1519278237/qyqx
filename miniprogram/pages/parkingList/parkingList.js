@@ -10,7 +10,7 @@ Page({
     startTime: '',
     date: "",
     items: [
-      { name: 'time_priority', value: '接近当前时间' },
+      { name: 'time_priority', value: '接近到达时间' },
       { name: 'interval_position', value: '区间位置降序' }
     ],
     radio: 'time_priority',
@@ -21,6 +21,7 @@ Page({
     pageNum: 1,
     pageSize: 10,
     total: 0,
+    loadFailed: false,
     isLoading: false,
     isNoMore: false,
     showDetail: false,
@@ -40,50 +41,49 @@ Page({
     });
   },
 
-  fetchParkingList(priority) {
+  fetchParkingList(priority, page = 1) {
     const sortType = this.data.sortTypeMap[priority];
     if (this.data.isLoading || (sortType !== 1 && sortType !== 3)) return;
-    this.setData({ isLoading: true });
+    this.setData({ isLoading: true, loadFailed: false });
     const params = {
       arrivalTime: this.data.startTime,
       location: this.data.endStation,
       sortType: sortType.toString(),
-      page: this.data.pageNum.toString(),
+      page: page.toString(),
       pageSize: this.data.pageSize.toString()
     };
 
     return request.request('/forecast/resultAndSort', 'GET', params)
       .then((result) => {
-        if (result.code === 1 && result.data) {
-          const formattedList = result.data.list.map(toForecastView);
-
-          this.setData({
-            parkingList: this.data.pageNum === 1
-              ? formattedList
-              : [...this.data.parkingList, ...formattedList],
-            total: result.data.total,
-            // The server sometimes reports only the current page's length.
-            isNoMore: formattedList.length < this.data.pageSize
-          });
+        if (result.code !== 1 || !result.data || !Array.isArray(result.data.list)) {
+          throw new Error('无效预测响应');
         }
-      })
-      .catch(err => {
-        wx.showToast({
-          title: '加载失败',
-          icon: 'none'
+        const formatted = result.data.list.map(toForecastView);
+        const rows = page === 1 ? formatted : [...this.data.parkingList, ...formatted];
+        const total = result.data.total;
+        this.setData({
+          parkingList: rows,
+          pageNum: page,
+          total,
+          isNoMore: formatted.length < this.data.pageSize || rows.length >= total
         });
       })
+      .catch(() => {
+        this.setData({loadFailed: true});
+      })
       .finally(() => {
-        this.setData({ isLoading: false });
+        this.setData({isLoading: false});
       });
   },
 
+  loadNext() {
+    if (this.data.isLoading || this.data.isNoMore) return;
+    const next = this.data.parkingList.length ? this.data.pageNum + 1 : 1;
+    return this.fetchParkingList(this.data.radio, next);
+  },
+
   onReachBottom() {
-    if (!this.data.isLoading && !this.data.isNoMore) {
-      this.setData({ pageNum: this.data.pageNum + 1 }, () => {
-        this.fetchParkingList(this.data.radio);
-      });
-    }
+    if (!this.data.loadFailed) return this.loadNext();
   },
 
   showDetailModal(e) {
@@ -137,9 +137,9 @@ Page({
 
   onLoad(options) {
     this.setData({
-      startStation: options.startStation,
-      endStation: options.endStation,
-      startTime: options.timeValue
+      startStation: decodeURIComponent(options.startStation || ""),
+      endStation: decodeURIComponent(options.endStation || ""),
+      startTime: decodeURIComponent(options.timeValue || "")
     });
     this.fetchParkingList(this.data.radio);
   },

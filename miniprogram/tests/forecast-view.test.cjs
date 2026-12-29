@@ -63,6 +63,24 @@ test('页面只发送两种有效排序，使用本地请求替身', async () =>
     });
     assert.deepEqual(page.data.parkingList, sample.map(toForecastView));
     assert.equal(page.data.isNoMore, true);
+    page.setData({pageSize: 2, isNoMore: false});
+    const attempts = [];
+    api.request = async (_, __, params) => {
+      attempts.push(params.page);
+      if (attempts.length === 2) return {code: 0};
+      return {code: 1, data: {list: sample.slice(0, 2), total: 4}};
+    };
+    await page.fetchParkingList('time_priority');
+    await page.onReachBottom();
+    assert.equal(page.data.loadFailed, true);
+    assert.equal(page.data.pageNum, 1);
+    assert.equal(page.data.parkingList.length, 2);
+    await page.loadNext();
+    await page.onReachBottom();
+    assert.deepEqual(attempts, ['1', '2', '2']);
+    assert.equal(page.data.parkingList.length, 4);
+    assert.equal(page.data.isNoMore, true);
+    assert.equal(page.data.loadFailed, false);
   } finally {
     api.request = original;
     if (originalPage === undefined) delete global.Page;

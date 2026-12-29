@@ -43,7 +43,16 @@ def forecast():
         df = parse(request.files["file"].stream)
     except (ValueError, OverflowError, UnicodeError, pd.errors.ParserError):
         return {"error": "expected unique YYYY/MM/DD HH:MM,count rows without a header"}, 400
-    result = forecast_frame(df)
+    try:
+        result = forecast_frame(df)
+        expected = pd.date_range(df.ds.max(), periods=721, freq="h")[1:]
+        if (list(result.columns) != COLUMNS or len(result) != 720
+                or not (result.ds == expected).all()
+                or not np.isfinite(result[COLUMNS[1:]].to_numpy()).all()
+                or (result.yhat_lower > result.yhat_upper).any()):
+            return {"error": "invalid prediction series"}, 422
+    except (ValueError, OverflowError, FloatingPointError, RuntimeError):
+        return {"error": "could not produce hourly predictions"}, 422
     body = io.StringIO()
     result.to_csv(body, sep="\t", index=False, lineterminator="\n",
                   date_format="%Y-%m-%d %H:%M:%S")

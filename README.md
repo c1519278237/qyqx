@@ -6,7 +6,7 @@
 
 ## 技术架构
 
-批处理与司机查询依靠预测表交接，Flask 不访问业务库。司机端、车库管理和模型服务各自使用独立的输入输出。Java 和 Flask 仍依赖约定好的文件列序，同目录并发预测也需要隔离临时文件。
+批处理与司机查询依靠预测表交接，Flask 不访问业务库。司机端、车库管理和模型服务各自使用独立的输入输出。Java 在请求内构造 CSV，校验 Flask 返回的四列 TSV 与连续 720 个小时。全部车库通过校验后，按车库与时刻唯一键在一个事务内写入。重跑更新已有预测，需使用[新版表结构](database/)。
 
 ![车位查询和按车库批量预测的技术架构](website/architecture.svg)
 
@@ -42,10 +42,10 @@ node --test miniprogram/tests/forecast-view.test.cjs
 
 ```sh
 cd backend
-mvn -Dtest=ForecastIT test
+mvn "-Dtest=ForecastIT,ForecastCodecTest" test
 ```
 
-测试在本机随机端口启动 Spring Boot，使用独立 H2 内存库。实测三个车库的预测全部写入，按“演示园区”筛选返回三条，按“东门”筛选返回一条。[示例响应](forecast/example-response.json)仅含合成车库。集成测试退出后，临时数据库随之关闭。
+测试在本机随机端口启动 Spring Boot，使用独立 H2 内存库。实测三个车库的预测全部写入，按“演示园区”筛选返回三条，按“东门”筛选返回一条。[示例响应](forecast/example-response.json)仅含合成车库。同时提交两个批次后，2,160 条预测保留原编号。区间抽样有波动，重跑数值可以变化。集成测试退出后，临时数据库随之关闭。
 
 ![本地 Vue 管理端读取三座演示车库](website/garage.png)
 

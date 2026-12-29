@@ -53,8 +53,8 @@ CREATE TABLE parking_prediction (
   yhat DOUBLE NOT NULL,
   yhat_lower DOUBLE NOT NULL,
   yhat_upper DOUBLE NOT NULL,
-  probability DOUBLE NOT NULL,
-  INDEX idx_prediction_lot_ds (parking_lot_id, ds),
+  probability DOUBLE NULL,
+  UNIQUE INDEX idx_prediction_lot_ds (parking_lot_id, ds),
   CONSTRAINT fk_prediction_lot FOREIGN KEY (parking_lot_id) REFERENCES parking_lot(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

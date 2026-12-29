@@ -10,7 +10,7 @@ curl -F "file=@forecast/sample.csv" http://127.0.0.1:5000/forecast -o forecast.t
 
 请求采用无表头的 UTF-8 CSV，每行形如 `2024/06/01 00:00,103`。每次只传一个车库。示例由 [demo.py](demo.py) 固定随机种子生成，与 [03_history.sql](../database/03_history.sql) 中东库记录相同。使用 `python forecast/demo.py` 可重新生成这两个文件。总容量为 120、180 和 240，按工作日、时段与固定种子波动构造余位，范围限定在 0 到总容量之间。
 
-Flask 在内存中读取文件，检查重复时刻、负数、非整数和无效日期，按时间正序拟合。返回带表头的 TSV，列为 ds、yhat、yhat_lower、yhat_upper。首行时间是历史最后一个时刻再加一小时，共 720 行。由于线性趋势没有容量边界，点估计或区间可能越界。预测区间具有抽样波动。
+Flask 在内存中读取文件，检查重复时刻、负数、非整数和无效日期，按时间正序拟合。返回带表头的 TSV，列为 ds、yhat、yhat_lower、yhat_upper。首行时间是历史最后一个时刻再加一小时，共 720 行。由于线性趋势没有容量边界，点估计或区间可能越界。预测区间具有抽样波动。输入无效返回 HTTP 400。模型返回非有限值、时刻不连续、行数错误或区间倒置时返回 HTTP 422。允许上下界相等，Java 将相应的区间位置记为空。
 
 从项目的单文件 fbprophet 服务迁移到 prophet。保留线性趋势、changepoint_prior_scale 0.15、changepoint_range 1、interval_width 0.6。移除不参与线性增长计算的 cap 和 floor，使用小写小时频率，避免同名文件上传时相互覆盖。旧包中其他 60 小时试验脚本未混入此服务。
 

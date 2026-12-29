@@ -30,7 +30,7 @@ SOURCE 03_history.sql
 
 - `parking_lot.left_num` 是固定展示值。历史采样和预测写入不会自动修改它。
 - 历史记录写入 `parking(time, capacity, parking_lot_id)`，ID 自增。`time` 为本地 DATETIME，格式为 `yyyy-MM-dd HH:mm:ss`。若走 Java 的 `POST /admin/parking/insertData`，上传带表头的两列 CSV，字段顺序为时间、容量，日期改用 `yyyy/MM/dd HH:mm`，另传 `parkingLotId`。
-- 预测结果写入 `parking_prediction(ds, yhat, yhat_lower, yhat_upper, probability, parking_lot_id)`，ID 自增。`ds` 也使用本地 DATETIME。Java 按区间相对位置计算 `probability`，不能据此推断真实停车成功率。避免上下界相等。表中不强制车库与时刻组合唯一，重复运行预测会追加结果。
+- 预测结果写入 `parking_prediction(ds, yhat, yhat_lower, yhat_upper, probability, parking_lot_id)`，ID 自增。`ds` 也使用本地 DATETIME。Java 按区间相对位置计算 `probability`，不能据此推断真实停车成功率。上下界相等时位置为 NULL。新版表对 `(parking_lot_id, ds)` 强制唯一。重跑更新同一行。请在独立空库中使用新版建表脚本复现。旧版普通索引不能防重，若自行迁移，需先核对和处理重复记录，再加唯一约束并允许 `probability` 为空。
 - 两张时序表分别按车库和时间建复合索引，历史表另建全局时间索引。`location` 按地址包含关系匹配，输入“演示园区”可匹配三座车库。地址查询使用前后通配符，普通前缀索引无法直接定位子串。
 
 ## 检查查询
