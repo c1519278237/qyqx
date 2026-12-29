@@ -1,5 +1,6 @@
 // pages/parkingList/parkingList.js
 const request = require('../utils/request.js');
+const { toForecastView } = require('./forecast-view.js');
 
 Page({
   data: {
@@ -9,17 +10,13 @@ Page({
     startTime: '',
     date: "",
     items: [
-      { name: 'fast_parking', value: '快捷停车' },
-      { name: 'probability_priority', value: '概率优先' },
-      { name: 'time_priority', value: '时间优先' },
-      { name: 'distance_priority', value: '距离优先' },
+      { name: 'time_priority', value: '接近当前时间' },
+      { name: 'interval_position', value: '区间位置降序' }
     ],
-    radio: 'fast_parking',
+    radio: 'time_priority',
     sortTypeMap: {
-      'fast_parking': 4,
-      'probability_priority': 3,
       'time_priority': 1,
-      'distance_priority': 2
+      'interval_position': 3
     },
     pageNum: 1,
     pageSize: 10,
@@ -32,6 +29,7 @@ Page({
 
   radioChange(e) {
     const priority = e.detail.value;
+    if (this.data.isLoading || !this.data.sortTypeMap[priority]) return;
     this.setData({
       radio: priority,
       pageNum: 1,
@@ -42,33 +40,10 @@ Page({
     });
   },
 
-  // 格式化到达时间，只显示时分
-  formatTime(timeStr) {
-    if (!timeStr) return null;
-
-    // 确保 timeStr 是有效的日期时间字符串
-    const date = new Date(timeStr);
-    if (isNaN(date.getTime())) {
-      return null;
-    }
-
-    const hours = date.getHours().toString().padStart(2, '0');
-    const minutes = date.getMinutes().toString().padStart(2, '0');
-    return `${hours}:${minutes}`;
-  },
-
-  // 随机生成评分
-  generateRandomRating() {
-    // 生成 3.8 到 5.0 之间的随机评分，保留一位小数
-    return (Math.random() * 1.2 + 3.8).toFixed(1);
-  },
-
   fetchParkingList(priority) {
-    if (this.data.isLoading) return;
-
-    this.setData({ isLoading: true });
-
     const sortType = this.data.sortTypeMap[priority];
+    if (this.data.isLoading || (sortType !== 1 && sortType !== 3)) return;
+    this.setData({ isLoading: true });
     const params = {
       arrivalTime: this.data.startTime,
       location: this.data.endStation,
@@ -77,34 +52,18 @@ Page({
       pageSize: this.data.pageSize.toString()
     };
 
-    request.request('/forecast/resultAndSort', 'GET', params)
+    return request.request('/forecast/resultAndSort', 'GET', params)
       .then((result) => {
         if (result.code === 1 && result.data) {
-          const formattedList = result.data.list.map(item => {
-            // 格式化到达时间
-            const formattedDs = this.formatTime(item.ds);
-
-            // 生成随机评分
-            const randomRating = this.generateRandomRating();
-
-            return {
-              ...item,
-              probability: (item.probability * 100).toFixed(1) + '%',
-              parkingLot: {
-                ...item.parkingLot,
-                distance: item.parkingLot.distance ? item.parkingLot.distance + '米' : '距离计算中',
-                rating: item.parkingLot.rating || randomRating // 如果评分为空，使用随机评分
-              },
-              formattedDs // 添加格式化后的到达时间
-            };
-          });
+          const formattedList = result.data.list.map(toForecastView);
 
           this.setData({
             parkingList: this.data.pageNum === 1
               ? formattedList
               : [...this.data.parkingList, ...formattedList],
             total: result.data.total,
-            isNoMore: this.data.pageNum * this.data.pageSize >= result.data.total
+            // The server sometimes reports only the current page's length.
+            isNoMore: formattedList.length < this.data.pageSize
           });
         }
       })
@@ -120,7 +79,7 @@ Page({
   },
 
   onReachBottom() {
-    if (true) {
+    if (!this.data.isLoading && !this.data.isNoMore) {
       this.setData({ pageNum: this.data.pageNum + 1 }, () => {
         this.fetchParkingList(this.data.radio);
       });
@@ -140,6 +99,8 @@ Page({
       selectedParking: null
     });
   },
+
+  stopPropagation() {},
 
   // 导航到腾讯地图
   handleNavigation() {
@@ -180,7 +141,7 @@ Page({
       endStation: options.endStation,
       startTime: options.timeValue
     });
-    this.fetchParkingList('fast_parking');
+    this.fetchParkingList(this.data.radio);
   },
 
   onReady() {},

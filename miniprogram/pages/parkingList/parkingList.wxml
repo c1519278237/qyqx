@@ -8,11 +8,13 @@
           wx:key="index"
           class="radio-item {{radio === item.name ? 'active' : ''}}"
         >
-          <radio value="{{item.name}}" hidden />
+          <radio value="{{item.name}}" checked="{{radio === item.name}}" disabled="{{isLoading}}" hidden />
           {{item.value}}
         </label>
       </view>
     </radio-group>
+    <text class="query-note">预计到达 {{startTime}}，查询前后各 30 分钟的预测。排序仅作用于当前页。</text>
+    <text class="query-note">区间位置表示预测值在预测上下界之间的相对位置，不能代表停车成功率。</text>
   </view>
 
   <view class="content">
@@ -28,24 +30,26 @@
           </view>
         </view>
 
+        <view class="forecast-line">预测时刻 {{item.forecastTime}}</view>
         <view class="info-grid">
           <view class="info-item">
-            <text class="info-label">剩余车位</text>
-            <text class="info-value">{{item.parkingLot.leftNum}}/{{item.parkingLot.total}}</text>
+            <text class="info-label">预测余位</text>
+            <text class="info-value highlight">{{item.predicted}}</text>
           </view>
           <view class="info-item">
-            <text class="info-label">停车概率</text>
-            <text class="info-value highlight">{{item.probability}}</text>
+            <text class="info-label">总车位</text>
+            <text class="info-value">{{item.capacity}}</text>
           </view>
           <view class="info-item">
-            <text class="info-label">到达时间</text>
-            <text class="info-value highlight">{{item.formattedDs}}</text>
+            <text class="info-label">区间位置</text>
+            <text class="info-value">{{item.position}}</text>
           </view>
           <view class="info-item">
             <text class="info-label">评分</text>
-            <text class="info-value">{{item.parkingLot.rating || '4.8'}}</text>
+            <text class="info-value">{{item.rating}}</text>
           </view>
         </view>
+        <text class="record-note">车库记录余位 {{item.recorded}} · 资料更新时间 {{item.recordedAt}}</text>
 
         <view class="footer">
           <button class="detail-btn" bindtap="showDetailModal" data-item="{{item}}">
@@ -85,7 +89,7 @@
 
             <view class="info-row">
               <text class="label">🕒 营业时间</text>
-              <text class="value">{{selectedParking.parkingLot.openingTimes || '24小时开放'}}</text>
+              <text class="value">{{selectedParking.parkingLot.openingTimes || '暂无'}}</text>
             </view>
             <view class="divider"></view>
 
@@ -95,6 +99,14 @@
             </view>
             <view class="divider"></view>
 
+            <view class="info-row">
+              <text class="label">预测余位</text>
+              <text class="value">{{selectedParking.predicted}} / {{selectedParking.capacity}} · {{selectedParking.forecastTime}}</text>
+            </view>
+            <view class="info-row">
+              <text class="label">记录余位</text>
+              <text class="value">{{selectedParking.recorded}} · {{selectedParking.recordedAt}}</text>
+            </view>
             <view class="info-row">
               <text class="label">💳 支付方式</text>
               <text class="value">{{selectedParking.parkingLot.payment}}</text>
@@ -108,8 +120,8 @@
             <view class="divider"></view>
 
             <view class="info-row">
-              <text class="label">⭐ 评分</text>
-              <text class="value rating">{{selectedParking.parkingLot.rating || '4.8'}}</text>
+              <text class="label">评分</text>
+              <text class="value">{{selectedParking.rating}}</text>
             </view>
           </view>
 

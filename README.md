@@ -4,6 +4,10 @@
 
 司机在出发前填入目的地和到达时间，小程序请求候选车库。后端提前按车库生成时间序列预测，查询时直接读取到达时刻前后 30 分钟的记录，避免每次请求都训练模型。
 
+## 技术架构
+
+批处理与司机查询依靠预测表交接，Flask 不访问业务库。司机端、车库管理和模型服务各自使用独立的输入输出。Java 和 Flask 仍依赖约定好的文件列序，同目录并发预测也需要隔离临时文件。
+
 ![车位查询和按车库批量预测的技术架构](website/architecture.svg)
 
 | 代码 | 技术与职责 |
@@ -16,6 +20,12 @@
 | [历史数据](data/) | UCI Parking Birmingham 的校验、去重、异常检查与空位换算。提供原始公开副本及离线重建脚本。 |
 | [项目官网](website/index.html) | 可本地打开的项目介绍和[小程序演示片段](website/video.mp4)。 |
 
+## 实现架构
+
+![预测与到达查询的实现时序，包含批量取数、拟合、写回与查询](website/implementation.svg)
+
+预测先按车库落库，查询只读取现有结果。管理后台的车库列表和批处理调用分开。小程序复原版分别显示预计余位、车库记录余位与总容量，负数和超容量值标为越界，缺失评分显示“暂无”。历史演示片段保留当年的界面。
+
 ## 最短复现路径
 
 在仓库根目录使用独立的 Python 3.11 环境，运行以下命令。数据重建默认读取仓库内已校验的 UCI 压缩包。
@@ -25,9 +35,10 @@ python -m pip install -r forecast/requirements.txt
 python data/rebuild.py
 python -m pytest -q forecast
 python forecast/backtest.py
+node --test miniprogram/tests/forecast-view.test.cjs
 ```
 
-若要复现 Java 与 Python 的实际请求，在第一个终端运行 `python forecast/api.py`，在第二个终端执行以下命令。需要 JDK 17 和 Maven，首次构建会获取依赖。
+最后一项使用 Node.js 18 或更新版本验证小程序的字段映射与请求参数。若要复现 Java 与 Python 的实际请求，在第一个终端运行 `python forecast/api.py`，在第二个终端执行以下命令。需要 JDK 17 和 Maven，首次构建会获取依赖。
 
 ```sh
 cd backend

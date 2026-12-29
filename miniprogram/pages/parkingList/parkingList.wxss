@@ -19,6 +19,17 @@
   gap: 16rpx;
 }
 
+.radio-row { display: flex; flex-wrap: wrap; gap: 16rpx; }
+.query-note, .record-note, .forecast-line {
+  display: block;
+  font-size: 24rpx;
+  line-height: 1.55;
+  color: #536274;
+  margin-top: 14rpx;
+}
+.record-note { margin-bottom: 18rpx; }
+.forecast-line { color: #224978; font-weight: 600; }
+
 .radio-item {
   padding: 12rpx 24rpx;
   border-radius: 40rpx;
@@ -179,6 +190,8 @@
 }
 
 .detail-modal {
+  max-height: 85vh;
+  overflow-y: auto;
   width: 85%;
   max-width: 680rpx;
   background: linear-gradient(135deg, #f8f9ff 0%, #f1f4ff 100%);
@@ -267,11 +280,6 @@
 .highlight {
   color: #1989FA;
   font-weight: 600;
-}
-
-.rating {
-  color: #ffb300;
-  font-weight: bold;
 }
 
 .divider {
