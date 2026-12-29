@@ -217,7 +217,8 @@
     <div class="container">
         <h2 class="section-title text-center">从历史序列到车位查询</h2>
         <p class="text-center">模型在后台生成预测。小程序查询已保存的结果，无需等待模型拟合。</p>
-        <p class="text-center"><a href="https://c1519278237.github.io/projects/parking/#backtest">对比 28 座车库的回测误差</a> · <a href="https://c1519278237.github.io/posts/forecast-replay/">并发预测的写入与重跑</a></p>
+        <p class="text-center">在 MySQL 8.4 新库中，用三座模拟车库验证批量预测和并发更新。半点到达时，界面按车库列出前后两个整点的预测。</p>
+        <p class="text-center"><a href="https://c1519278237.github.io/projects/parking/#demo">观看网页查询与接口实录</a> · <a href="https://c1519278237.github.io/projects/parking/#backtest">对比 28 座车库的回测误差</a> · <a href="https://c1519278237.github.io/posts/forecast-replay/">并发预测的写入与重跑</a></p>
         <a href="architecture.svg"><img loading="lazy" style="width:100%;height:auto" src="architecture.svg" alt="小程序、管理后台、预测调度和数据层的技术架构"></a>
         <a href="implementation.svg"><img loading="lazy" style="width:100%;height:auto" src="implementation.svg" alt="预测批次校验、事务写入和到达时刻查询的实现时序"></a>
     </div>

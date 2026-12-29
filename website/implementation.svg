@@ -32,12 +32,12 @@
 <rect x="581" y="1182" width="38" height="5" fill="#6542ad" stroke="none" rx="2" />
 <rect x="728" y="86" width="212" height="75" fill="#e6f6f0" stroke="#c6d7e9" rx="10" />
 <text x="834" y="118" font-size="21" font-weight="670" text-anchor="middle" fill="#006f68">车库与预测表</text>
-<text x="834" y="144" font-size="17" font-weight="500" text-anchor="middle" fill="#405775">SQL</text>
+<text x="834" y="144" font-size="17" font-weight="500" text-anchor="middle" fill="#405775">MySQL 8</text>
 <path d="M834 162V1182" stroke="#a9bad3" stroke-width="1.6" fill="none" stroke-dasharray="5 5"/>
 <rect x="815" y="1182" width="38" height="5" fill="#006f68" stroke="none" rx="2" />
 <rect x="962" y="86" width="212" height="75" fill="#ecf2ff" stroke="#c6d7e9" rx="10" />
 <text x="1068" y="118" font-size="21" font-weight="670" text-anchor="middle" fill="#2457cb">到达查询页</text>
-<text x="1068" y="144" font-size="17" font-weight="500" text-anchor="middle" fill="#405775">微信小程序</text>
+<text x="1068" y="144" font-size="17" font-weight="500" text-anchor="middle" fill="#405775">小程序 · 浏览器</text>
 <path d="M1068 162V1182" stroke="#a9bad3" stroke-width="1.6" fill="none" stroke-dasharray="5 5"/>
 <rect x="1049" y="1182" width="38" height="5" fill="#2457cb" stroke="none" rx="2" />
 <rect x="18" y="174" width="1164" height="41" fill="#e2eaf6" stroke="none" rx="8" />

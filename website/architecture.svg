@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="877" viewBox="0 0 1200 877" role="img" aria-labelledby="title desc">
-<title id="title">千预千寻 · 停车辅助系统  /  技术架构</title><desc id="desc">批处理按车库调用 Flask，司机查询只读已保存的预测。请求独立传输 CSV，Java 校验响应后整批写入。双方仍需约定列顺序和 720 小时的预测范围。</desc>
+<title id="title">千预千寻 · 停车辅助系统  /  技术架构</title><desc id="desc">按车库调用 Flask，Java 校验预测后整批写入 MySQL。到达查询只读已保存的预测。浏览器联调使用三座合成车库，与公开数据回测分开。</desc>
 <style>text{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}path{stroke-linecap:round;stroke-linejoin:round}.pulse{animation:flow 1.6s linear infinite;stroke-dasharray:6 8}@keyframes flow{to{stroke-dashoffset:-28}}@media(prefers-reduced-motion:reduce){.pulse{animation:none}}</style>
 <rect x="0" y="0" width="1200" height="877" fill="#f6f9fe" stroke="none" rx="0" />
 <rect x="0" y="0" width="1200" height="68" fill="#112b50" stroke="none" rx="0" />
@@ -102,8 +102,8 @@
 <path d="M-5 -9L0 0 5 -9Z" fill="#2457cb" transform="translate(644 759) rotate(0)"/>
 <rect x="840" y="90" width="318" height="84" fill="#fff" stroke="#cedcec" rx="11" />
 <path d="M2 3h20v14H2z M12 17v4 M7 21h10" stroke="#6542ad" stroke-width="1.9" fill="none" transform="translate(858 108) scale(0.92)"/>
-<text x="1007" y="125" font-size="21" font-weight="650" text-anchor="middle" fill="#112b50">微信小程序</text>
-<text x="999" y="153" font-size="17" font-weight="480" text-anchor="middle" fill="#405775">WXML · Vant Weapp</text>
+<text x="1007" y="125" font-size="21" font-weight="650" text-anchor="middle" fill="#112b50">小程序与查询网页</text>
+<text x="999" y="153" font-size="17" font-weight="480" text-anchor="middle" fill="#405775">Vant Weapp · Fetch</text>
 <path d="M999 174V218" stroke="#6542ad" stroke-width="2" fill="none" />
 <path d="M-5 -9L0 0 5 -9Z" fill="#6542ad" transform="translate(999 222) rotate(0)"/>
 <text x="1012" y="204" font-size="15.71" font-weight="580" text-anchor="start" fill="#6542ad">地点 / 时间 / 页码</text>
